@@ -1,0 +1,580 @@
+import { useParams, useLocation, Link } from "wouter";
+import { useEffect, useState } from "react";
+import {
+  useGetMe,
+  useGetQuest,
+  useUpdateQuest,
+  useCreateCheckpoint,
+  useUpdateCheckpoint,
+  useDeleteCheckpoint,
+  useSubmitQuest,
+  getGetQuestQueryKey,
+  getListCheckpointsQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Loader2, Plus, Trash2, ArrowLeft, Send } from "lucide-react";
+import { toast } from "sonner";
+import { QuestStatusBadge } from "@/components/quest-status-badge";
+
+export default function QuestEdit() {
+  const params = useParams();
+  const id = Number(params.id);
+  const [, setLocation] = useLocation();
+  const qc = useQueryClient();
+  const { data: me } = useGetMe();
+  const { data, isLoading } = useGetQuest(id);
+  const update = useUpdateQuest();
+  const submitQuest = useSubmitQuest();
+  const createCp = useCreateCheckpoint();
+  const updateCp = useUpdateCheckpoint();
+  const deleteCp = useDeleteCheckpoint();
+
+  const [meta, setMeta] = useState<{
+    title: string;
+    description: string;
+    district: string;
+    difficulty: number;
+    durationMin: number;
+    rules: string;
+    coverUrl: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (data?.quest && !meta) {
+      setMeta({
+        title: data.quest.title,
+        description: data.quest.description,
+        district: data.quest.district,
+        difficulty: data.quest.difficulty,
+        durationMin: data.quest.durationMin,
+        rules: data.quest.rules ?? "",
+        coverUrl: data.quest.coverUrl ?? "",
+      });
+    }
+  }, [data, meta]);
+
+  if (isLoading || !data || !meta) {
+    return (
+      <div className="container max-w-4xl mx-auto py-12 px-4 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const { quest, checkpoints } = data;
+  const isOwner = me?.user?.id === quest.authorId;
+  const isModerator = me?.user?.role === "moderator";
+  if (!isOwner && !isModerator) {
+    return (
+      <div className="container max-w-4xl mx-auto py-12 px-4">
+        <p>У вас нет прав на редактирование этого квеста.</p>
+      </div>
+    );
+  }
+
+  const saveMeta = () => {
+    update.mutate(
+      {
+        id,
+        data: {
+          title: meta.title,
+          description: meta.description,
+          district: meta.district,
+          difficulty: meta.difficulty,
+          durationMin: meta.durationMin,
+          rules: meta.rules || undefined,
+          coverUrl: meta.coverUrl || undefined,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success("Изменения сохранены");
+          qc.invalidateQueries({ queryKey: getGetQuestQueryKey(id) });
+        },
+        onError: (err: Error) => toast.error(err.message),
+      },
+    );
+  };
+
+  const handleSubmit = () => {
+    submitQuest.mutate(
+      { id },
+      {
+        onSuccess: () => {
+          toast.success("Отправлено модератору");
+          qc.invalidateQueries({ queryKey: getGetQuestQueryKey(id) });
+          setLocation(`/quests/${id}`);
+        },
+        onError: (err: Error) => toast.error(err.message),
+      },
+    );
+  };
+
+  return (
+    <div className="container max-w-4xl mx-auto py-8 px-4">
+      <Link href={`/quests/${id}`}>
+        <Button variant="ghost" className="mb-4 -ml-3">
+          <ArrowLeft className="h-4 w-4 mr-2" /> К квесту
+        </Button>
+      </Link>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-black uppercase">
+            Редактирование квеста
+          </h1>
+          <div className="mt-2">
+            <QuestStatusBadge status={quest.status} />
+          </div>
+        </div>
+        {(quest.status === "draft" || quest.status === "rejected") && (
+          <Button
+            onClick={handleSubmit}
+            disabled={submitQuest.isPending}
+            className="rounded-none h-12 font-black uppercase"
+          >
+            <Send className="h-4 w-4 mr-2" /> Отправить на модерацию
+          </Button>
+        )}
+      </div>
+
+      <section className="border-2 border-border bg-card p-5 space-y-4">
+        <h2 className="text-xl font-black uppercase">Основные данные</h2>
+        <div>
+          <Label className="text-xs font-bold uppercase">Название</Label>
+          <Input
+            value={meta.title}
+            onChange={(e) => setMeta({ ...meta, title: e.target.value })}
+            className="rounded-none border-2 h-12 mt-1"
+          />
+        </div>
+        <div>
+          <Label className="text-xs font-bold uppercase">Описание</Label>
+          <Textarea
+            value={meta.description}
+            onChange={(e) =>
+              setMeta({ ...meta, description: e.target.value })
+            }
+            rows={4}
+            className="rounded-none border-2 mt-1"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label className="text-xs font-bold uppercase">Район</Label>
+            <Input
+              value={meta.district}
+              onChange={(e) => setMeta({ ...meta, district: e.target.value })}
+              className="rounded-none border-2 h-12 mt-1"
+            />
+          </div>
+          <div>
+            <Label className="text-xs font-bold uppercase">Обложка URL</Label>
+            <Input
+              value={meta.coverUrl}
+              onChange={(e) => setMeta({ ...meta, coverUrl: e.target.value })}
+              className="rounded-none border-2 h-12 mt-1"
+            />
+          </div>
+          <div>
+            <Label className="text-xs font-bold uppercase">Сложность</Label>
+            <Input
+              type="number"
+              min={1}
+              max={5}
+              value={meta.difficulty}
+              onChange={(e) =>
+                setMeta({ ...meta, difficulty: Number(e.target.value) })
+              }
+              className="rounded-none border-2 h-12 mt-1"
+            />
+          </div>
+          <div>
+            <Label className="text-xs font-bold uppercase">
+              Длительность, мин
+            </Label>
+            <Input
+              type="number"
+              min={10}
+              max={480}
+              value={meta.durationMin}
+              onChange={(e) =>
+                setMeta({ ...meta, durationMin: Number(e.target.value) })
+              }
+              className="rounded-none border-2 h-12 mt-1"
+            />
+          </div>
+        </div>
+        <div>
+          <Label className="text-xs font-bold uppercase">Правила</Label>
+          <Textarea
+            value={meta.rules}
+            onChange={(e) => setMeta({ ...meta, rules: e.target.value })}
+            rows={3}
+            className="rounded-none border-2 mt-1"
+          />
+        </div>
+        <Button
+          onClick={saveMeta}
+          disabled={update.isPending}
+          className="rounded-none h-12"
+        >
+          Сохранить
+        </Button>
+      </section>
+
+      <section className="mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-black uppercase">Точки маршрута</h2>
+        </div>
+
+        <div className="space-y-3">
+          {checkpoints.map((c, i) => (
+            <CheckpointCard
+              key={c.id}
+              index={i}
+              cp={c}
+              onUpdate={(patch) =>
+                updateCp.mutate(
+                  { checkpointId: c.id, data: patch },
+                  {
+                    onSuccess: () => {
+                      toast.success("Точка обновлена");
+                      qc.invalidateQueries({
+                        queryKey: getGetQuestQueryKey(id),
+                      });
+                      qc.invalidateQueries({
+                        queryKey: getListCheckpointsQueryKey(id),
+                      });
+                    },
+                    onError: (err: Error) => toast.error(err.message),
+                  },
+                )
+              }
+              onDelete={() =>
+                deleteCp.mutate(
+                  { checkpointId: c.id },
+                  {
+                    onSuccess: () => {
+                      toast.success("Точка удалена");
+                      qc.invalidateQueries({
+                        queryKey: getGetQuestQueryKey(id),
+                      });
+                    },
+                    onError: (err: Error) => toast.error(err.message),
+                  },
+                )
+              }
+            />
+          ))}
+        </div>
+
+        <NewCheckpoint
+          onCreate={(payload) =>
+            createCp.mutate(
+              { id, data: payload },
+              {
+                onSuccess: () => {
+                  toast.success("Точка добавлена");
+                  qc.invalidateQueries({ queryKey: getGetQuestQueryKey(id) });
+                },
+                onError: (err: Error) => toast.error(err.message),
+              },
+            )
+          }
+        />
+      </section>
+    </div>
+  );
+}
+
+type CpInput = {
+  name: string;
+  task: string;
+  taskType: "code_word" | "choice";
+  codeAnswer?: string;
+  choiceOptions?: string[];
+  choiceAnswerIndex?: number;
+  hint?: string;
+  rules?: string;
+  lat: number;
+  lng: number;
+};
+
+function CheckpointCard({
+  index,
+  cp,
+  onUpdate,
+  onDelete,
+}: {
+  index: number;
+  cp: any;
+  onUpdate: (patch: Partial<CpInput>) => void;
+  onDelete: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-2 border-border bg-card">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center gap-4 p-4 text-left hover:bg-muted/30"
+      >
+        <div className="shrink-0 w-10 h-10 border-2 border-primary text-primary font-black font-mono flex items-center justify-center">
+          {index + 1}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-bold uppercase truncate">{cp.name}</div>
+          <div className="text-xs text-muted-foreground font-mono truncate">
+            {cp.lat.toFixed(4)}, {cp.lng.toFixed(4)}
+          </div>
+        </div>
+      </button>
+      {open && (
+        <CheckpointForm
+          initial={cp}
+          submitLabel="Сохранить точку"
+          onSubmit={onUpdate}
+          extraActions={
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={onDelete}
+              className="rounded-none"
+            >
+              <Trash2 className="h-4 w-4 mr-2" /> Удалить
+            </Button>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function NewCheckpoint({ onCreate }: { onCreate: (data: CpInput) => void }) {
+  const [show, setShow] = useState(false);
+  if (!show) {
+    return (
+      <Button
+        onClick={() => setShow(true)}
+        variant="outline"
+        className="mt-4 rounded-none w-full h-12 border-2 border-dashed"
+      >
+        <Plus className="h-4 w-4 mr-2" /> Добавить точку
+      </Button>
+    );
+  }
+  return (
+    <div className="border-2 border-primary bg-card mt-4">
+      <CheckpointForm
+        submitLabel="Создать точку"
+        onSubmit={(data) => {
+          onCreate(data as CpInput);
+          setShow(false);
+        }}
+        extraActions={
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setShow(false)}
+            className="rounded-none"
+          >
+            Отмена
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+
+function CheckpointForm({
+  initial,
+  submitLabel,
+  onSubmit,
+  extraActions,
+}: {
+  initial?: any;
+  submitLabel: string;
+  onSubmit: (data: any) => void;
+  extraActions?: React.ReactNode;
+}) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [task, setTask] = useState(initial?.task ?? "");
+  const [taskType, setTaskType] = useState<"code_word" | "choice">(
+    initial?.taskType ?? "code_word",
+  );
+  const [codeAnswer, setCodeAnswer] = useState(initial?.codeAnswer ?? "");
+  const [choiceOptions, setChoiceOptions] = useState<string>(
+    (initial?.choiceOptions ?? ["Вариант 1", "Вариант 2"]).join("\n"),
+  );
+  const [choiceAnswerIndex, setChoiceAnswerIndex] = useState(
+    initial?.choiceAnswerIndex ?? 0,
+  );
+  const [hint, setHint] = useState(initial?.hint ?? "");
+  const [rules, setRules] = useState(initial?.rules ?? "");
+  const [lat, setLat] = useState<number>(initial?.lat ?? 56.3287);
+  const [lng, setLng] = useState<number>(initial?.lng ?? 44.0020);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const opts = choiceOptions
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const payload: any = {
+      name,
+      task,
+      taskType,
+      hint: hint || undefined,
+      rules: rules || undefined,
+      lat,
+      lng,
+    };
+    if (taskType === "code_word") {
+      payload.codeAnswer = codeAnswer;
+    } else {
+      payload.choiceOptions = opts;
+      payload.choiceAnswerIndex = choiceAnswerIndex;
+    }
+    onSubmit(payload);
+  };
+
+  return (
+    <form onSubmit={submit} className="p-4 space-y-3 border-t border-border">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <Label className="text-xs font-bold uppercase">Название точки</Label>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="rounded-none border-2 mt-1"
+          />
+        </div>
+        <div>
+          <Label className="text-xs font-bold uppercase">Тип задания</Label>
+          <Select
+            value={taskType}
+            onValueChange={(v) => setTaskType(v as "code_word" | "choice")}
+          >
+            <SelectTrigger className="rounded-none border-2 mt-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="code_word">Кодовое слово</SelectItem>
+              <SelectItem value="choice">Выбор ответа</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div>
+        <Label className="text-xs font-bold uppercase">Задание</Label>
+        <Textarea
+          value={task}
+          onChange={(e) => setTask(e.target.value)}
+          required
+          rows={3}
+          className="rounded-none border-2 mt-1"
+        />
+      </div>
+      {taskType === "code_word" ? (
+        <div>
+          <Label className="text-xs font-bold uppercase">
+            Ответ (кодовое слово)
+          </Label>
+          <Input
+            value={codeAnswer}
+            onChange={(e) => setCodeAnswer(e.target.value)}
+            required
+            className="rounded-none border-2 mt-1"
+          />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <Label className="text-xs font-bold uppercase">
+              Варианты (по одному в строке)
+            </Label>
+            <Textarea
+              value={choiceOptions}
+              onChange={(e) => setChoiceOptions(e.target.value)}
+              rows={4}
+              className="rounded-none border-2 mt-1"
+            />
+          </div>
+          <div>
+            <Label className="text-xs font-bold uppercase">
+              Индекс правильного ответа (с 0)
+            </Label>
+            <Input
+              type="number"
+              min={0}
+              value={choiceAnswerIndex}
+              onChange={(e) => setChoiceAnswerIndex(Number(e.target.value))}
+              className="rounded-none border-2 mt-1"
+            />
+          </div>
+        </div>
+      )}
+      <div>
+        <Label className="text-xs font-bold uppercase">Подсказка</Label>
+        <Input
+          value={hint}
+          onChange={(e) => setHint(e.target.value)}
+          className="rounded-none border-2 mt-1"
+        />
+      </div>
+      <div>
+        <Label className="text-xs font-bold uppercase">
+          Правила безопасности на точке
+        </Label>
+        <Input
+          value={rules}
+          onChange={(e) => setRules(e.target.value)}
+          className="rounded-none border-2 mt-1"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label className="text-xs font-bold uppercase">Широта (lat)</Label>
+          <Input
+            type="number"
+            step="0.0001"
+            value={lat}
+            onChange={(e) => setLat(Number(e.target.value))}
+            required
+            className="rounded-none border-2 mt-1"
+          />
+        </div>
+        <div>
+          <Label className="text-xs font-bold uppercase">Долгота (lng)</Label>
+          <Input
+            type="number"
+            step="0.0001"
+            value={lng}
+            onChange={(e) => setLng(Number(e.target.value))}
+            required
+            className="rounded-none border-2 mt-1"
+          />
+        </div>
+      </div>
+      <div className="flex gap-3 pt-2">
+        <Button type="submit" className="rounded-none">
+          {submitLabel}
+        </Button>
+        {extraActions}
+      </div>
+    </form>
+  );
+}

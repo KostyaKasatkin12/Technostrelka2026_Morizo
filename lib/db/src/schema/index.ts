@@ -1,0 +1,251 @@
+import {
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  integer,
+  doublePrecision,
+  boolean,
+  jsonb,
+  varchar,
+  pgEnum,
+  uniqueIndex,
+  index,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+
+export const ageGroupEnum = pgEnum("age_group", ["age_14_15", "age_16_17"]);
+export const userRoleEnum = pgEnum("user_role", ["player", "moderator"]);
+export const questStatusEnum = pgEnum("quest_status", [
+  "draft",
+  "moderation",
+  "published",
+  "archived",
+  "rejected",
+]);
+export const taskTypeEnum = pgEnum("task_type", ["code_word", "choice"]);
+export const sessionModeEnum = pgEnum("session_mode", ["solo", "team"]);
+export const sessionStatusEnum = pgEnum("session_status", [
+  "in_progress",
+  "completed",
+  "abandoned",
+]);
+export const teamRoleEnum = pgEnum("team_role", ["captain", "member"]);
+export const themeEnum = pgEnum("theme", ["neon", "sunset", "mono"]);
+
+export const usersTable = pgTable(
+  "users",
+  {
+    id: serial("id").primaryKey(),
+    email: varchar("email", { length: 255 }).notNull(),
+    passwordHash: text("password_hash").notNull(),
+    nickname: varchar("nickname", { length: 32 }).notNull(),
+    ageGroup: ageGroupEnum("age_group").notNull(),
+    role: userRoleEnum("role").notNull().default("player"),
+    points: integer("points").notNull().default(0),
+    completedCount: integer("completed_count").notNull().default(0),
+    bio: text("bio"),
+    bannerUrl: text("banner_url"),
+    city: varchar("city", { length: 64 }),
+    theme: themeEnum("theme").notNull().default("neon"),
+    avatarSlots: jsonb("avatar_slots")
+      .$type<Array<{ style: string; seed: string }>>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    activeAvatarSlot: integer("active_avatar_slot").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    emailIdx: uniqueIndex("users_email_idx").on(t.email),
+  }),
+);
+
+export const sessionsTable = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const questsTable = pgTable(
+  "quests",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    city: text("city").notNull(),
+    district: text("district").notNull(),
+    coverUrl: text("cover_url"),
+    difficulty: integer("difficulty").notNull(),
+    durationMin: integer("duration_min").notNull(),
+    rules: text("rules"),
+    status: questStatusEnum("status").notNull().default("draft"),
+    rejectionReason: text("rejection_reason"),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    completionCount: integer("completion_count").notNull().default(0),
+    avgRating: doublePrecision("avg_rating"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+  },
+  (t) => ({
+    statusIdx: index("quests_status_idx").on(t.status),
+    cityIdx: index("quests_city_idx").on(t.city),
+    difficultyIdx: index("quests_difficulty_idx").on(t.difficulty),
+    createdIdx: index("quests_created_idx").on(t.createdAt),
+  }),
+);
+
+export const checkpointsTable = pgTable(
+  "checkpoints",
+  {
+    id: serial("id").primaryKey(),
+    questId: integer("quest_id")
+      .notNull()
+      .references(() => questsTable.id, { onDelete: "cascade" }),
+    orderIndex: integer("order_index").notNull(),
+    name: text("name").notNull(),
+    task: text("task").notNull(),
+    taskType: taskTypeEnum("task_type").notNull(),
+    codeAnswer: text("code_answer"),
+    choiceOptions: jsonb("choice_options").$type<string[]>(),
+    choiceAnswerIndex: integer("choice_answer_index"),
+    hint: text("hint"),
+    rules: text("rules"),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+  },
+  (t) => ({
+    questIdx: index("checkpoints_quest_idx").on(t.questId),
+    questOrderIdx: uniqueIndex("checkpoints_quest_order_idx").on(
+      t.questId,
+      t.orderIndex,
+    ),
+  }),
+);
+
+export const teamsTable = pgTable("teams", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  joinCode: varchar("join_code", { length: 16 }).notNull().unique(),
+  captainId: integer("captain_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  points: integer("points").notNull().default(0),
+  completedCount: integer("completed_count").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const teamMembersTable = pgTable(
+  "team_members",
+  {
+    id: serial("id").primaryKey(),
+    teamId: integer("team_id")
+      .notNull()
+      .references(() => teamsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    role: teamRoleEnum("role").notNull().default("member"),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    uniqMember: uniqueIndex("team_members_unique").on(t.teamId, t.userId),
+    teamIdx: index("team_members_team_idx").on(t.teamId),
+    userIdx: index("team_members_user_idx").on(t.userId),
+  }),
+);
+
+export const playSessionsTable = pgTable(
+  "play_sessions",
+  {
+    id: serial("id").primaryKey(),
+    questId: integer("quest_id")
+      .notNull()
+      .references(() => questsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    teamId: integer("team_id").references(() => teamsTable.id, {
+      onDelete: "set null",
+    }),
+    mode: sessionModeEnum("mode").notNull(),
+    status: sessionStatusEnum("status").notNull().default("in_progress"),
+    currentIndex: integer("current_index").notNull().default(0),
+    score: integer("score").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => ({
+    userIdx: index("play_sessions_user_idx").on(t.userId),
+    questIdx: index("play_sessions_quest_idx").on(t.questId),
+    statusIdx: index("play_sessions_status_idx").on(t.status),
+  }),
+);
+
+export const sessionAnswersTable = pgTable(
+  "session_answers",
+  {
+    id: serial("id").primaryKey(),
+    sessionId: integer("session_id")
+      .notNull()
+      .references(() => playSessionsTable.id, { onDelete: "cascade" }),
+    checkpointId: integer("checkpoint_id")
+      .notNull()
+      .references(() => checkpointsTable.id, { onDelete: "cascade" }),
+    answer: text("answer"),
+    correct: boolean("correct").notNull(),
+    attemptedAt: timestamp("attempted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    sessionIdx: index("session_answers_session_idx").on(t.sessionId),
+  }),
+);
+
+export const achievementsTable = pgTable(
+  "achievements",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    code: varchar("code", { length: 64 }).notNull(),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    icon: varchar("icon", { length: 64 }),
+    earnedAt: timestamp("earned_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    userIdx: index("achievements_user_idx").on(t.userId),
+    uniqCode: uniqueIndex("achievements_user_code_idx").on(t.userId, t.code),
+  }),
+);
+
+export type User = typeof usersTable.$inferSelect;
+export type Quest = typeof questsTable.$inferSelect;
+export type Checkpoint = typeof checkpointsTable.$inferSelect;
+export type Team = typeof teamsTable.$inferSelect;
+export type TeamMember = typeof teamMembersTable.$inferSelect;
+export type PlaySession = typeof playSessionsTable.$inferSelect;
+export type SessionAnswer = typeof sessionAnswersTable.$inferSelect;
+export type Achievement = typeof achievementsTable.$inferSelect;
