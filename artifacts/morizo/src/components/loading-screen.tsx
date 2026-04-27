@@ -8,7 +8,14 @@ import { useEffect, useState } from "react";
 export function SplashScreen() {
   const [show, setShow] = useState(() => {
     if (typeof window === "undefined") return false;
-    return !sessionStorage.getItem("morizo-splash-seen");
+    if (sessionStorage.getItem("morizo-splash-seen")) return false;
+    // Allow ?nosplash=1 or headless browsers to skip the splash
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("nosplash") === "1") return false;
+    if (/HeadlessChrome|Puppeteer|Playwright/i.test(navigator.userAgent)) {
+      return false;
+    }
+    return true;
   });
 
   useEffect(() => {
