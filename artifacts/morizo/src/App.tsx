@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
@@ -25,10 +26,64 @@ import Achievements from "@/pages/achievements";
 import Moderation from "@/pages/moderation";
 import AdminPanel from "@/pages/admin";
 
+function describeError(err: unknown): string {
+  if (!err) return "Неизвестная ошибка";
+  const anyErr = err as any;
+  const status: number | undefined = anyErr?.status ?? anyErr?.response?.status;
+  const data = anyErr?.data ?? anyErr?.response?.data;
+  const detail =
+    (typeof data === "object" && data !== null && (data.error || data.message || data.detail || data.title)) ||
+    anyErr?.message;
+
+  if (status === 401) return "Требуется вход. Авторизуйтесь, чтобы продолжить.";
+  if (status === 403) return "Нет доступа: операция запрещена для вашей роли.";
+  if (status === 404) return "Не найдено: ресурс отсутствует или удалён.";
+  if (status === 409) return detail ? String(detail) : "Конфликт данных.";
+  if (status === 422) return detail ? `Неверные данные: ${detail}` : "Сервер отклонил данные формы.";
+  if (status === 429) return "Слишком много запросов. Подождите немного.";
+  if (status && status >= 500) return `Ошибка сервера (${status}). ${detail ?? "Попробуйте позже."}`;
+  if (anyErr?.name === "ResponseParseError") return "Сервер вернул некорректный ответ.";
+  if (anyErr?.message?.includes?.("Failed to fetch") || anyErr?.message?.includes?.("NetworkError")) {
+    return "Нет связи с сервером. Проверьте интернет.";
+  }
+  return String(detail ?? anyErr?.message ?? "Что-то пошло не так");
+}
+
+const SILENCED_QUERY_KEYS = new Set([
+  "/auth/me",
+  "getMe",
+]);
+
+function shouldSilenceQuery(query: { queryKey: readonly unknown[] }): boolean {
+  const key = query.queryKey?.[0];
+  if (typeof key !== "string") return false;
+  return SILENCED_QUERY_KEYS.has(key) || key.endsWith("/auth/me");
+}
+
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (err, query) => {
+      if (shouldSilenceQuery(query)) return;
+      const status = (err as any)?.status;
+      if (status === 401 || status === 403) return;
+      toast.error(describeError(err), {
+        description: "Запрос данных не удался. Попробуйте обновить страницу.",
+      });
+    },
+  }),
+  mutationCache: new MutationCache({
+    onError: (err, _vars, _ctx, mutation) => {
+      if (mutation.options.onError) return;
+      toast.error(describeError(err));
+    },
+  }),
   defaultOptions: {
     queries: {
-      retry: false,
+      retry: (failureCount, err) => {
+        const status = (err as any)?.status;
+        if (status && status >= 400 && status < 500) return false;
+        return failureCount < 1;
+      },
       refetchOnWindowFocus: false,
       staleTime: 30_000,
     },
