@@ -1221,6 +1221,338 @@ export const AdminSetRoleResponse = zod.object({
 });
 
 /**
+ * @summary My chat channels
+ */
+export const ListChatChannelsResponseItem = zod.object({
+  id: zod.number(),
+  kind: zod.enum(["direct", "group", "quest", "team"]),
+  title: zod.string(),
+  questId: zod.number().optional(),
+  teamId: zod.number().optional(),
+  createdById: zod.number().optional(),
+  memberCount: zod.number(),
+  unread: zod.number(),
+  createdAt: zod.coerce.date(),
+  members: zod.array(
+    zod.object({
+      userId: zod.number(),
+      nickname: zod.string(),
+      activeAvatarSlot: zod.number(),
+    }),
+  ),
+  lastMessage: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        channelId: zod.number(),
+        userId: zod.number(),
+        body: zod.string(),
+        attachment: zod
+          .union([
+            zod.union([
+              zod.object({
+                kind: zod.enum(["quest_link"]),
+                questId: zod.number(),
+              }),
+              zod.object({
+                kind: zod.enum(["team_invite"]),
+                teamId: zod.number(),
+                joinCode: zod.string(),
+              }),
+            ]),
+            zod.null(),
+          ])
+          .optional(),
+        createdAt: zod.coerce.date(),
+        authorNickname: zod.string().optional(),
+        authorAvatarSlot: zod.number().optional(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+});
+export const ListChatChannelsResponse = zod.array(ListChatChannelsResponseItem);
+
+/**
+ * @summary Create or get a chat channel
+ */
+export const CreateChatChannelBody = zod.object({
+  kind: zod.enum(["direct", "group", "quest", "team"]),
+  title: zod.string().optional(),
+  memberIds: zod.array(zod.number()).optional(),
+  questId: zod.number().optional(),
+  teamId: zod.number().optional(),
+});
+
+export const CreateChatChannelResponse = zod.object({
+  id: zod.number(),
+  kind: zod.enum(["direct", "group", "quest", "team"]),
+  title: zod.string(),
+  questId: zod.number().optional(),
+  teamId: zod.number().optional(),
+  createdById: zod.number().optional(),
+  memberCount: zod.number(),
+  unread: zod.number(),
+  createdAt: zod.coerce.date(),
+  members: zod.array(
+    zod.object({
+      userId: zod.number(),
+      nickname: zod.string(),
+      activeAvatarSlot: zod.number(),
+    }),
+  ),
+  lastMessage: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        channelId: zod.number(),
+        userId: zod.number(),
+        body: zod.string(),
+        attachment: zod
+          .union([
+            zod.union([
+              zod.object({
+                kind: zod.enum(["quest_link"]),
+                questId: zod.number(),
+              }),
+              zod.object({
+                kind: zod.enum(["team_invite"]),
+                teamId: zod.number(),
+                joinCode: zod.string(),
+              }),
+            ]),
+            zod.null(),
+          ])
+          .optional(),
+        createdAt: zod.coerce.date(),
+        authorNickname: zod.string().optional(),
+        authorAvatarSlot: zod.number().optional(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+});
+
+export const GetChatChannelParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetChatChannelResponse = zod.object({
+  id: zod.number(),
+  kind: zod.enum(["direct", "group", "quest", "team"]),
+  title: zod.string(),
+  questId: zod.number().optional(),
+  teamId: zod.number().optional(),
+  createdById: zod.number().optional(),
+  memberCount: zod.number(),
+  unread: zod.number(),
+  createdAt: zod.coerce.date(),
+  members: zod.array(
+    zod.object({
+      userId: zod.number(),
+      nickname: zod.string(),
+      activeAvatarSlot: zod.number(),
+    }),
+  ),
+  lastMessage: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        channelId: zod.number(),
+        userId: zod.number(),
+        body: zod.string(),
+        attachment: zod
+          .union([
+            zod.union([
+              zod.object({
+                kind: zod.enum(["quest_link"]),
+                questId: zod.number(),
+              }),
+              zod.object({
+                kind: zod.enum(["team_invite"]),
+                teamId: zod.number(),
+                joinCode: zod.string(),
+              }),
+            ]),
+            zod.null(),
+          ])
+          .optional(),
+        createdAt: zod.coerce.date(),
+        authorNickname: zod.string().optional(),
+        authorAvatarSlot: zod.number().optional(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+});
+
+export const JoinChatChannelParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const JoinChatChannelResponse = zod.object({
+  id: zod.number(),
+  kind: zod.enum(["direct", "group", "quest", "team"]),
+  title: zod.string(),
+  questId: zod.number().optional(),
+  teamId: zod.number().optional(),
+  createdById: zod.number().optional(),
+  memberCount: zod.number(),
+  unread: zod.number(),
+  createdAt: zod.coerce.date(),
+  members: zod.array(
+    zod.object({
+      userId: zod.number(),
+      nickname: zod.string(),
+      activeAvatarSlot: zod.number(),
+    }),
+  ),
+  lastMessage: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        channelId: zod.number(),
+        userId: zod.number(),
+        body: zod.string(),
+        attachment: zod
+          .union([
+            zod.union([
+              zod.object({
+                kind: zod.enum(["quest_link"]),
+                questId: zod.number(),
+              }),
+              zod.object({
+                kind: zod.enum(["team_invite"]),
+                teamId: zod.number(),
+                joinCode: zod.string(),
+              }),
+            ]),
+            zod.null(),
+          ])
+          .optional(),
+        createdAt: zod.coerce.date(),
+        authorNickname: zod.string().optional(),
+        authorAvatarSlot: zod.number().optional(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+});
+
+export const LeaveChatChannelParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const LeaveChatChannelResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+export const ListChatMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListChatMessagesQueryParams = zod.object({
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListChatMessagesResponseItem = zod.object({
+  id: zod.number(),
+  channelId: zod.number(),
+  userId: zod.number(),
+  body: zod.string(),
+  attachment: zod
+    .union([
+      zod.union([
+        zod.object({
+          kind: zod.enum(["quest_link"]),
+          questId: zod.number(),
+        }),
+        zod.object({
+          kind: zod.enum(["team_invite"]),
+          teamId: zod.number(),
+          joinCode: zod.string(),
+        }),
+      ]),
+      zod.null(),
+    ])
+    .optional(),
+  createdAt: zod.coerce.date(),
+  authorNickname: zod.string().optional(),
+  authorAvatarSlot: zod.number().optional(),
+});
+export const ListChatMessagesResponse = zod.array(ListChatMessagesResponseItem);
+
+export const SendChatMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendChatMessageBody = zod.object({
+  body: zod.string().optional(),
+  attachment: zod
+    .union([
+      zod.union([
+        zod.object({
+          kind: zod.enum(["quest_link"]),
+          questId: zod.number(),
+        }),
+        zod.object({
+          kind: zod.enum(["team_invite"]),
+          teamId: zod.number(),
+          joinCode: zod.string(),
+        }),
+      ]),
+      zod.null(),
+    ])
+    .optional(),
+});
+
+export const SendChatMessageResponse = zod.object({
+  id: zod.number(),
+  channelId: zod.number(),
+  userId: zod.number(),
+  body: zod.string(),
+  attachment: zod
+    .union([
+      zod.union([
+        zod.object({
+          kind: zod.enum(["quest_link"]),
+          questId: zod.number(),
+        }),
+        zod.object({
+          kind: zod.enum(["team_invite"]),
+          teamId: zod.number(),
+          joinCode: zod.string(),
+        }),
+      ]),
+      zod.null(),
+    ])
+    .optional(),
+  createdAt: zod.coerce.date(),
+  authorNickname: zod.string().optional(),
+  authorAvatarSlot: zod.number().optional(),
+});
+
+export const MarkChatReadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const MarkChatReadResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+export const SearchChatUsersQueryParams = zod.object({
+  q: zod.coerce.string(),
+});
+
+export const SearchChatUsersResponseItem = zod.object({
+  id: zod.number(),
+  nickname: zod.string(),
+  activeAvatarSlot: zod.number(),
+  city: zod.string().optional(),
+});
+export const SearchChatUsersResponse = zod.array(SearchChatUsersResponseItem);
+
+/**
  * @summary AI-style validation report for a quest before submission
  */
 export const AiValidateQuestBody = zod.object({

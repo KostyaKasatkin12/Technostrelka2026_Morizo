@@ -1,13 +1,13 @@
 import { Link, useLocation } from "wouter";
-import { Compass, Map, Trophy, User as UserIcon, Plus } from "lucide-react";
+import { Compass, Map, Trophy, MessageSquare, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 
 const NAV = [
   { href: "/quests", label: "Квесты", icon: Compass },
   { href: "/teams", label: "Команды", icon: Map },
   { href: "/quests/new", label: "Создать", icon: Plus, highlight: true },
+  { href: "/chat", label: "Чат", icon: MessageSquare },
   { href: "/leaderboard", label: "Топ", icon: Trophy },
-  { href: "/profile", label: "Профиль", icon: UserIcon },
 ];
 
 /**

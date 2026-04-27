@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   History,
   Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -50,6 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: "/quests", label: "Квесты", icon: Compass },
     { href: "/teams", label: "Команды", icon: Map },
+    { href: "/chat", label: "Чат", icon: MessageSquare },
     { href: "/leaderboard", label: "Рейтинг", icon: Trophy },
     { href: "/achievements", label: "Ачивки", icon: Sparkles },
   ];

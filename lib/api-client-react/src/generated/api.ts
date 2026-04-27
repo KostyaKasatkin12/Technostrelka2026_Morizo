@@ -26,7 +26,11 @@ import type {
   AiVerdict,
   AnswerResult,
   AuthResponse,
+  ChatChannel,
+  ChatMessage,
+  ChatUser,
   Checkpoint,
+  CreateChannelBody,
   CreateCheckpointBody,
   CreateQuestBody,
   CreateTeamBody,
@@ -35,6 +39,7 @@ import type {
   LeaderboardEntry,
   LeaderboardTeamsParams,
   LeaderboardUsersParams,
+  ListChatMessagesParams,
   ListQuestsParams,
   LoginBody,
   MeResponse,
@@ -45,6 +50,8 @@ import type {
   QuestListResponse,
   RegisterBody,
   RejectQuestBody,
+  SearchChatUsersParams,
+  SendMessageBody,
   Session,
   SessionDetail,
   SetRoleBody,
@@ -3303,6 +3310,755 @@ export const useAdminSetRole = <
 > => {
   return useMutation(getAdminSetRoleMutationOptions(options));
 };
+
+/**
+ * @summary My chat channels
+ */
+export const getListChatChannelsUrl = () => {
+  return `/api/chat/channels`;
+};
+
+export const listChatChannels = async (
+  options?: RequestInit,
+): Promise<ChatChannel[]> => {
+  return customFetch<ChatChannel[]>(getListChatChannelsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListChatChannelsQueryKey = () => {
+  return [`/api/chat/channels`] as const;
+};
+
+export const getListChatChannelsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatChannels>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listChatChannels>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatChannelsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listChatChannels>>
+  > = ({ signal }) => listChatChannels({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatChannels>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListChatChannelsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listChatChannels>>
+>;
+export type ListChatChannelsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary My chat channels
+ */
+
+export function useListChatChannels<
+  TData = Awaited<ReturnType<typeof listChatChannels>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listChatChannels>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListChatChannelsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create or get a chat channel
+ */
+export const getCreateChatChannelUrl = () => {
+  return `/api/chat/channels`;
+};
+
+export const createChatChannel = async (
+  createChannelBody: CreateChannelBody,
+  options?: RequestInit,
+): Promise<ChatChannel> => {
+  return customFetch<ChatChannel>(getCreateChatChannelUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createChannelBody),
+  });
+};
+
+export const getCreateChatChannelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createChatChannel>>,
+    TError,
+    { data: BodyType<CreateChannelBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createChatChannel>>,
+  TError,
+  { data: BodyType<CreateChannelBody> },
+  TContext
+> => {
+  const mutationKey = ["createChatChannel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createChatChannel>>,
+    { data: BodyType<CreateChannelBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createChatChannel(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateChatChannelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createChatChannel>>
+>;
+export type CreateChatChannelMutationBody = BodyType<CreateChannelBody>;
+export type CreateChatChannelMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create or get a chat channel
+ */
+export const useCreateChatChannel = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createChatChannel>>,
+    TError,
+    { data: BodyType<CreateChannelBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createChatChannel>>,
+  TError,
+  { data: BodyType<CreateChannelBody> },
+  TContext
+> => {
+  return useMutation(getCreateChatChannelMutationOptions(options));
+};
+
+export const getGetChatChannelUrl = (id: number) => {
+  return `/api/chat/channels/${id}`;
+};
+
+export const getChatChannel = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ChatChannel> => {
+  return customFetch<ChatChannel>(getGetChatChannelUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetChatChannelQueryKey = (id: number) => {
+  return [`/api/chat/channels/${id}`] as const;
+};
+
+export const getGetChatChannelQueryOptions = <
+  TData = Awaited<ReturnType<typeof getChatChannel>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getChatChannel>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetChatChannelQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatChannel>>> = ({
+    signal,
+  }) => getChatChannel(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getChatChannel>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetChatChannelQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getChatChannel>>
+>;
+export type GetChatChannelQueryError = ErrorType<unknown>;
+
+export function useGetChatChannel<
+  TData = Awaited<ReturnType<typeof getChatChannel>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getChatChannel>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetChatChannelQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getJoinChatChannelUrl = (id: number) => {
+  return `/api/chat/channels/${id}/join`;
+};
+
+export const joinChatChannel = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ChatChannel> => {
+  return customFetch<ChatChannel>(getJoinChatChannelUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getJoinChatChannelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof joinChatChannel>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof joinChatChannel>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["joinChatChannel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof joinChatChannel>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return joinChatChannel(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type JoinChatChannelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof joinChatChannel>>
+>;
+
+export type JoinChatChannelMutationError = ErrorType<unknown>;
+
+export const useJoinChatChannel = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof joinChatChannel>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof joinChatChannel>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getJoinChatChannelMutationOptions(options));
+};
+
+export const getLeaveChatChannelUrl = (id: number) => {
+  return `/api/chat/channels/${id}/leave`;
+};
+
+export const leaveChatChannel = async (
+  id: number,
+  options?: RequestInit,
+): Promise<OkResponse> => {
+  return customFetch<OkResponse>(getLeaveChatChannelUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLeaveChatChannelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof leaveChatChannel>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof leaveChatChannel>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["leaveChatChannel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof leaveChatChannel>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return leaveChatChannel(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LeaveChatChannelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof leaveChatChannel>>
+>;
+
+export type LeaveChatChannelMutationError = ErrorType<unknown>;
+
+export const useLeaveChatChannel = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof leaveChatChannel>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof leaveChatChannel>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getLeaveChatChannelMutationOptions(options));
+};
+
+export const getListChatMessagesUrl = (
+  id: number,
+  params?: ListChatMessagesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/chat/channels/${id}/messages?${stringifiedParams}`
+    : `/api/chat/channels/${id}/messages`;
+};
+
+export const listChatMessages = async (
+  id: number,
+  params?: ListChatMessagesParams,
+  options?: RequestInit,
+): Promise<ChatMessage[]> => {
+  return customFetch<ChatMessage[]>(getListChatMessagesUrl(id, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListChatMessagesQueryKey = (
+  id: number,
+  params?: ListChatMessagesParams,
+) => {
+  return [
+    `/api/chat/channels/${id}/messages`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListChatMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatMessages>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: ListChatMessagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listChatMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListChatMessagesQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listChatMessages>>
+  > = ({ signal }) =>
+    listChatMessages(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatMessages>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListChatMessagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listChatMessages>>
+>;
+export type ListChatMessagesQueryError = ErrorType<unknown>;
+
+export function useListChatMessages<
+  TData = Awaited<ReturnType<typeof listChatMessages>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: ListChatMessagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listChatMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListChatMessagesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getSendChatMessageUrl = (id: number) => {
+  return `/api/chat/channels/${id}/messages`;
+};
+
+export const sendChatMessage = async (
+  id: number,
+  sendMessageBody: SendMessageBody,
+  options?: RequestInit,
+): Promise<ChatMessage> => {
+  return customFetch<ChatMessage>(getSendChatMessageUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sendMessageBody),
+  });
+};
+
+export const getSendChatMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendChatMessage>>,
+    TError,
+    { id: number; data: BodyType<SendMessageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendChatMessage>>,
+  TError,
+  { id: number; data: BodyType<SendMessageBody> },
+  TContext
+> => {
+  const mutationKey = ["sendChatMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendChatMessage>>,
+    { id: number; data: BodyType<SendMessageBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return sendChatMessage(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendChatMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendChatMessage>>
+>;
+export type SendChatMessageMutationBody = BodyType<SendMessageBody>;
+export type SendChatMessageMutationError = ErrorType<unknown>;
+
+export const useSendChatMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendChatMessage>>,
+    TError,
+    { id: number; data: BodyType<SendMessageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendChatMessage>>,
+  TError,
+  { id: number; data: BodyType<SendMessageBody> },
+  TContext
+> => {
+  return useMutation(getSendChatMessageMutationOptions(options));
+};
+
+export const getMarkChatReadUrl = (id: number) => {
+  return `/api/chat/channels/${id}/read`;
+};
+
+export const markChatRead = async (
+  id: number,
+  options?: RequestInit,
+): Promise<OkResponse> => {
+  return customFetch<OkResponse>(getMarkChatReadUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getMarkChatReadMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markChatRead>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markChatRead>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["markChatRead"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markChatRead>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return markChatRead(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkChatReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markChatRead>>
+>;
+
+export type MarkChatReadMutationError = ErrorType<unknown>;
+
+export const useMarkChatRead = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markChatRead>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markChatRead>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getMarkChatReadMutationOptions(options));
+};
+
+export const getSearchChatUsersUrl = (params: SearchChatUsersParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/chat/users/search?${stringifiedParams}`
+    : `/api/chat/users/search`;
+};
+
+export const searchChatUsers = async (
+  params: SearchChatUsersParams,
+  options?: RequestInit,
+): Promise<ChatUser[]> => {
+  return customFetch<ChatUser[]>(getSearchChatUsersUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getSearchChatUsersQueryKey = (params?: SearchChatUsersParams) => {
+  return [`/api/chat/users/search`, ...(params ? [params] : [])] as const;
+};
+
+export const getSearchChatUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchChatUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchChatUsersParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchChatUsers>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSearchChatUsersQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof searchChatUsers>>> = ({
+    signal,
+  }) => searchChatUsers(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchChatUsers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type SearchChatUsersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchChatUsers>>
+>;
+export type SearchChatUsersQueryError = ErrorType<unknown>;
+
+export function useSearchChatUsers<
+  TData = Awaited<ReturnType<typeof searchChatUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchChatUsersParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchChatUsers>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSearchChatUsersQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary AI-style validation report for a quest before submission

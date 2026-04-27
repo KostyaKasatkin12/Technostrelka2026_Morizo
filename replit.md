@@ -25,6 +25,14 @@ MORIZO — Russian-language full-stack web app for urban quests aimed at teens 1
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm run typecheck` — full typecheck
 
+## Internal messenger (April 2026)
+
+- **DB schema** (`lib/db/src/schema/index.ts`): `chatChannelsTable` (kind: direct/group/quest/team), `chatMembersTable` (with `lastReadMessageId`), `chatMessagesTable` (with `attachment` jsonb for `quest_link` / `team_invite`).
+- **API** (`artifacts/api-server/src/routes/chat.ts`): list/create/get/join/leave channels, list/send messages, mark-read, search users, and `GET /api/chat/stream` (SSE) for live updates. Auto-detects `/quests/:id` URLs in messages and attaches a `quest_link` card.
+- **OpenAPI** + codegen hooks (`useListChatChannels`, `useSendChatMessage`, etc.) generated via `@workspace/api-client-react`.
+- **UI** (`artifacts/morizo/src/pages/chat.tsx`): channel list + chat view with quest/team attachment cards, dialogs to create direct / team / quest channels and to share quest links into existing chats. Routes `/chat` and `/chat/:id`. `MessageSquare` nav item added in `Layout` and `BottomNav` (replaced Profile in bottom nav).
+- **Demo seed**: even on a non-empty DB the seed top-ups three demo channels (quest gathering, team chat, direct DM) so the UI has content out of the box.
+
 ## v3 features (April 2026)
 
 - **3D scenes via three.js** — `Hero3D` (city + orb on home page), `Avatar3DEditor`/`Avatar3DView` (profile). Wrapped with `ThreeErrorBoundary` and `isWebGLSupported` so headless/sandboxed envs gracefully fall back to a CSS-only animated scene.

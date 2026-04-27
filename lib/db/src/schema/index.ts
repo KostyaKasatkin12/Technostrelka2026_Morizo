@@ -241,6 +241,90 @@ export const achievementsTable = pgTable(
   }),
 );
 
+export const chatChannelKindEnum = pgEnum("chat_channel_kind", [
+  "direct",
+  "group",
+  "quest",
+  "team",
+]);
+
+export const chatChannelsTable = pgTable(
+  "chat_channels",
+  {
+    id: serial("id").primaryKey(),
+    kind: chatChannelKindEnum("kind").notNull(),
+    title: text("title"),
+    questId: integer("quest_id").references(() => questsTable.id, {
+      onDelete: "cascade",
+    }),
+    teamId: integer("team_id").references(() => teamsTable.id, {
+      onDelete: "cascade",
+    }),
+    createdById: integer("created_by_id").references(() => usersTable.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    questIdx: uniqueIndex("chat_channels_quest_idx").on(t.questId),
+    teamIdx: uniqueIndex("chat_channels_team_idx").on(t.teamId),
+  }),
+);
+
+export const chatMembersTable = pgTable(
+  "chat_members",
+  {
+    id: serial("id").primaryKey(),
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => chatChannelsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastReadAt: timestamp("last_read_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    uniqMember: uniqueIndex("chat_members_unique").on(t.channelId, t.userId),
+    channelIdx: index("chat_members_channel_idx").on(t.channelId),
+    userIdx: index("chat_members_user_idx").on(t.userId),
+  }),
+);
+
+export const chatMessagesTable = pgTable(
+  "chat_messages",
+  {
+    id: serial("id").primaryKey(),
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => chatChannelsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    attachment: jsonb("attachment").$type<
+      | { kind: "quest_link"; questId: number }
+      | { kind: "team_invite"; teamId: number; joinCode: string }
+      | null
+    >(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    channelTimeIdx: index("chat_messages_channel_time_idx").on(
+      t.channelId,
+      t.createdAt,
+    ),
+  }),
+);
+
 export type User = typeof usersTable.$inferSelect;
 export type Quest = typeof questsTable.$inferSelect;
 export type Checkpoint = typeof checkpointsTable.$inferSelect;
@@ -249,3 +333,6 @@ export type TeamMember = typeof teamMembersTable.$inferSelect;
 export type PlaySession = typeof playSessionsTable.$inferSelect;
 export type SessionAnswer = typeof sessionAnswersTable.$inferSelect;
 export type Achievement = typeof achievementsTable.$inferSelect;
+export type ChatChannel = typeof chatChannelsTable.$inferSelect;
+export type ChatMember = typeof chatMembersTable.$inferSelect;
+export type ChatMessage = typeof chatMessagesTable.$inferSelect;

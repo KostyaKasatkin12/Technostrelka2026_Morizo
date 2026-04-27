@@ -25,6 +25,7 @@ import Leaderboard from "@/pages/leaderboard";
 import Achievements from "@/pages/achievements";
 import Moderation from "@/pages/moderation";
 import AdminPanel from "@/pages/admin";
+import ChatPage from "@/pages/chat";
 
 function describeError(err: unknown): string {
   if (!err) return "Неизвестная ошибка";
@@ -110,6 +111,8 @@ function Router() {
         <Route path="/teams/:id" component={TeamDetail} />
         <Route path="/leaderboard" component={Leaderboard} />
         <Route path="/achievements" component={Achievements} />
+        <Route path="/chat" component={ChatPage} />
+        <Route path="/chat/:id" component={ChatPage} />
         <Route path="/moderation" component={Moderation} />
         <Route path="/admin" component={AdminPanel} />
         <Route component={NotFound} />

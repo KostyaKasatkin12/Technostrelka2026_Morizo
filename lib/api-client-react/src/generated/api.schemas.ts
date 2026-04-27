@@ -569,6 +569,88 @@ export interface ActivityItem {
   occurredAt: string;
 }
 
+export type ChatAttachment =
+  | {
+      kind: "quest_link";
+      questId: number;
+    }
+  | {
+      kind: "team_invite";
+      teamId: number;
+      joinCode: string;
+    };
+
+export interface ChatMessage {
+  id: number;
+  channelId: number;
+  userId: number;
+  body: string;
+  attachment?: ChatAttachment | null;
+  createdAt: string;
+  authorNickname?: string;
+  authorAvatarSlot?: number;
+}
+
+export interface ChatChannelMember {
+  userId: number;
+  nickname: string;
+  activeAvatarSlot: number;
+}
+
+export type ChatChannelKind =
+  (typeof ChatChannelKind)[keyof typeof ChatChannelKind];
+
+export const ChatChannelKind = {
+  direct: "direct",
+  group: "group",
+  quest: "quest",
+  team: "team",
+} as const;
+
+export interface ChatChannel {
+  id: number;
+  kind: ChatChannelKind;
+  title: string;
+  questId?: number;
+  teamId?: number;
+  createdById?: number;
+  memberCount: number;
+  unread: number;
+  createdAt: string;
+  members: ChatChannelMember[];
+  lastMessage?: ChatMessage | null;
+}
+
+export type CreateChannelBodyKind =
+  (typeof CreateChannelBodyKind)[keyof typeof CreateChannelBodyKind];
+
+export const CreateChannelBodyKind = {
+  direct: "direct",
+  group: "group",
+  quest: "quest",
+  team: "team",
+} as const;
+
+export interface CreateChannelBody {
+  kind: CreateChannelBodyKind;
+  title?: string;
+  memberIds?: number[];
+  questId?: number;
+  teamId?: number;
+}
+
+export interface SendMessageBody {
+  body?: string;
+  attachment?: ChatAttachment | null;
+}
+
+export interface ChatUser {
+  id: number;
+  nickname: string;
+  activeAvatarSlot: number;
+  city?: string;
+}
+
 export type ListQuestsParams = {
   /**
    * @minimum 1
@@ -629,4 +711,12 @@ export const LeaderboardUsersPeriod = {
 
 export type AdminListUsersParams = {
   search?: string;
+};
+
+export type ListChatMessagesParams = {
+  limit?: number;
+};
+
+export type SearchChatUsersParams = {
+  q: string;
 };

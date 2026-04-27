@@ -8,6 +8,9 @@ import {
   teamsTable,
   teamMembersTable,
   achievementsTable,
+  chatChannelsTable,
+  chatMembersTable,
+  chatMessagesTable,
 } from "@workspace/db";
 
 type SeedQuest = {
@@ -568,9 +571,107 @@ const SEED_TEAMS = [
   { name: "Покровка Crew", description: "Любим стрит-арт и ночные прогулки" },
 ];
 
+async function seedDemoChats(userMap: Map<string, number>, teamIds: number[]): Promise<void> {
+  const existing = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(chatChannelsTable);
+  if (Number(existing[0]?.n ?? 0) > 0) return;
+
+  const [firstPublished] = await db
+    .select({ id: questsTable.id, title: questsTable.title, authorId: questsTable.authorId })
+    .from(questsTable)
+    .where(sql`${questsTable.status} = 'published'`)
+    .limit(1);
+
+  const alexId = userMap.get("alex@morizo.app");
+  const sonyaId = userMap.get("sonya@morizo.app");
+  const demidId = userMap.get("demid@morizo.app");
+  if (!alexId || !sonyaId || !demidId) return;
+
+  if (firstPublished) {
+    const [questCh] = await db
+      .insert(chatChannelsTable)
+      .values({
+        kind: "quest",
+        questId: firstPublished.id,
+        title: `Сбор · ${firstPublished.title}`,
+        createdById: firstPublished.authorId,
+      })
+      .returning({ id: chatChannelsTable.id });
+    await db
+      .insert(chatMembersTable)
+      .values([
+        { channelId: questCh.id, userId: firstPublished.authorId },
+        { channelId: questCh.id, userId: alexId },
+        { channelId: questCh.id, userId: sonyaId },
+      ])
+      .onConflictDoNothing();
+    await db.insert(chatMessagesTable).values([
+      {
+        channelId: questCh.id,
+        userId: firstPublished.authorId,
+        body: "Привет! Собираю команду на этот квест в субботу. Кто с нами?",
+        attachment: { kind: "quest_link", questId: firstPublished.id },
+      },
+      { channelId: questCh.id, userId: alexId, body: "Я в деле! Встречаемся на старте?" },
+      { channelId: questCh.id, userId: sonyaId, body: "+1, можно взять с собой подругу?" },
+    ]);
+  }
+
+  if (teamIds[0]) {
+    const [teamCh] = await db
+      .insert(chatChannelsTable)
+      .values({
+        kind: "team",
+        teamId: teamIds[0],
+        title: `Команда · ${SEED_TEAMS[0].name}`,
+        createdById: alexId,
+      })
+      .returning({ id: chatChannelsTable.id });
+    const teamMembers = await db
+      .select({ userId: teamMembersTable.userId })
+      .from(teamMembersTable)
+      .where(sql`${teamMembersTable.teamId} = ${teamIds[0]}`);
+    if (teamMembers.length > 0) {
+      await db
+        .insert(chatMembersTable)
+        .values(teamMembers.map((m) => ({ channelId: teamCh.id, userId: m.userId })))
+        .onConflictDoNothing();
+    }
+    await db.insert(chatMessagesTable).values([
+      { channelId: teamCh.id, userId: alexId, body: "Команда, кто что хочет на следующих выходных пройти?" },
+      { channelId: teamCh.id, userId: sonyaId, body: "Я голосую за прогулочный, у меня ноги болят 😅" },
+    ]);
+  }
+
+  const [directCh] = await db
+    .insert(chatChannelsTable)
+    .values({ kind: "direct", createdById: alexId })
+    .returning({ id: chatChannelsTable.id });
+  await db
+    .insert(chatMembersTable)
+    .values([
+      { channelId: directCh.id, userId: alexId },
+      { channelId: directCh.id, userId: demidId },
+    ])
+    .onConflictDoNothing();
+  await db.insert(chatMessagesTable).values([
+    { channelId: directCh.id, userId: alexId, body: "Здаров! Готов к сезону 3?" },
+    { channelId: directCh.id, userId: demidId, body: "Ещё бы. Жду новые квесты." },
+  ]);
+
+  console.log("[seed] Демо-чаты добавлены");
+}
+
 export async function runSeed(): Promise<void> {
   const before = await db.select({ n: sql<number>`count(*)::int` }).from(usersTable);
   if (Number(before[0]?.n ?? 0) > 0) {
+    // top-up: ensure demo chats exist even when users were already seeded
+    const userRows = await db.select({ id: usersTable.id, email: usersTable.email }).from(usersTable);
+    const teamRows = await db.select({ id: teamsTable.id }).from(teamsTable);
+    const userMap = new Map<string, number>();
+    for (const u of userRows) userMap.set(u.email, u.id);
+    await seedDemoChats(userMap, teamRows.map((t) => t.id));
     console.log("[seed] Уже есть пользователи — пропускаем сидирование");
     return;
   }
@@ -712,6 +813,108 @@ export async function runSeed(): Promise<void> {
       })
       .onConflictDoNothing();
   }
+
+  // ---------- DEMO CHATS ----------
+  // Quest gathering chat for the first published quest
+  const [firstPublished] = await db
+    .select({ id: questsTable.id, title: questsTable.title, authorId: questsTable.authorId })
+    .from(questsTable)
+    .where(sql`${questsTable.status} = 'published'`)
+    .limit(1);
+
+  const alexId = userMap.get("alex@morizo.app")!;
+  const sonyaId = userMap.get("sonya@morizo.app")!;
+  const demidId = userMap.get("demid@morizo.app")!;
+
+  if (firstPublished) {
+    const [questCh] = await db
+      .insert(chatChannelsTable)
+      .values({
+        kind: "quest",
+        questId: firstPublished.id,
+        title: `Сбор · ${firstPublished.title}`,
+        createdById: firstPublished.authorId,
+      })
+      .returning({ id: chatChannelsTable.id });
+    await db
+      .insert(chatMembersTable)
+      .values([
+        { channelId: questCh.id, userId: firstPublished.authorId },
+        { channelId: questCh.id, userId: alexId },
+        { channelId: questCh.id, userId: sonyaId },
+      ])
+      .onConflictDoNothing();
+    await db.insert(chatMessagesTable).values([
+      {
+        channelId: questCh.id,
+        userId: firstPublished.authorId,
+        body: "Привет! Собираю команду на этот квест в субботу. Кто с нами?",
+        attachment: { kind: "quest_link", questId: firstPublished.id },
+      },
+      {
+        channelId: questCh.id,
+        userId: alexId,
+        body: "Я в деле! Встречаемся на старте?",
+      },
+      {
+        channelId: questCh.id,
+        userId: sonyaId,
+        body: "+1, можно взять с собой подругу?",
+      },
+    ]);
+  }
+
+  // Team chat for first team
+  if (teamIds[0]) {
+    const [teamCh] = await db
+      .insert(chatChannelsTable)
+      .values({
+        kind: "team",
+        teamId: teamIds[0],
+        title: `Команда · ${SEED_TEAMS[0].name}`,
+        createdById: alexId,
+      })
+      .returning({ id: chatChannelsTable.id });
+    const teamMembers = await db
+      .select({ userId: teamMembersTable.userId })
+      .from(teamMembersTable)
+      .where(sql`${teamMembersTable.teamId} = ${teamIds[0]}`);
+    await db
+      .insert(chatMembersTable)
+      .values(
+        teamMembers.map((m) => ({ channelId: teamCh.id, userId: m.userId })),
+      )
+      .onConflictDoNothing();
+    await db.insert(chatMessagesTable).values([
+      {
+        channelId: teamCh.id,
+        userId: alexId,
+        body: "Команда, кто что хочет на следующих выходных пройти?",
+      },
+      {
+        channelId: teamCh.id,
+        userId: sonyaId ?? alexId,
+        body: "Я голосую за прогулочный, у меня ноги болят 😅",
+      },
+    ]);
+  }
+
+  // Direct chat
+  const [directCh] = await db
+    .insert(chatChannelsTable)
+    .values({ kind: "direct", createdById: alexId })
+    .returning({ id: chatChannelsTable.id });
+  await db
+    .insert(chatMembersTable)
+    .values([
+      { channelId: directCh.id, userId: alexId },
+      { channelId: directCh.id, userId: demidId },
+    ])
+    .onConflictDoNothing();
+  await db.insert(chatMessagesTable).values([
+    { channelId: directCh.id, userId: alexId, body: "Здаров! Готов к сезону 3?" },
+    { channelId: directCh.id, userId: demidId, body: "Ещё бы. Жду новые квесты." },
+  ]);
 
   console.log("[seed] Готово.");
 }

@@ -15,6 +15,7 @@ import profileRouter from "./routes/profile.ts";
 import adminRouter from "./routes/admin.ts";
 import aiRouter from "./routes/ai.ts";
 import statsRouter from "./routes/stats.ts";
+import chatRouter from "./routes/chat.ts";
 
 export function buildApiApp(): Express {
   const app = express();
@@ -49,6 +50,7 @@ export function buildApiApp(): Express {
   app.use(adminRouter);
   app.use(aiRouter);
   app.use(statsRouter);
+  app.use(chatRouter);
 
   app.use((req: Request, res: Response): void => {
     res.status(404).json({ error: "Маршрут не найден", path: req.path });
