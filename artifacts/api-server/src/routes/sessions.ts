@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, inArray, sql } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
 import {
   db,
   playSessionsTable,
@@ -10,6 +11,9 @@ import {
   usersTable,
   teamsTable,
   achievementsTable,
+  chatChannelsTable,
+  chatMembersTable,
+  chatMessagesTable,
 } from "@workspace/db";
 import {
   StartSessionBody,
@@ -19,6 +23,11 @@ import {
   AbandonSessionParams,
 } from "@workspace/api-zod";
 import { questDto, checkpointDto } from "../lib/quest-formatters.ts";
+import { pushNotification } from "./notifications.ts";
+
+function newLobbyCode(): string {
+  return randomBytes(6).toString("base64url").slice(0, 8).toUpperCase();
+}
 
 const router: IRouter = Router();
 
@@ -408,6 +417,288 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
     currentIndex: nextIndex,
     score: nextScore,
     message,
+  });
+});
+
+// ---------- TEAM LOBBY (synchronized start) ----------
+
+router.post("/sessions/lobby", async (req, res): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ error: "Не авторизован", message: "Войдите в аккаунт" });
+    return;
+  }
+  const questId = Number(req.body?.questId);
+  const teamId = Number(req.body?.teamId);
+  const startInMinutes = Number(req.body?.startInMinutes ?? 5);
+  if (!Number.isFinite(questId) || !Number.isFinite(teamId)) {
+    res.status(400).json({ error: "validation", message: "Укажите квест и команду" });
+    return;
+  }
+  if (startInMinutes < 1 || startInMinutes > 60 * 24) {
+    res.status(400).json({ error: "validation", message: "Время старта от 1 минуты до 24 часов" });
+    return;
+  }
+
+  const [quest] = await db
+    .select()
+    .from(questsTable)
+    .where(eq(questsTable.id, questId))
+    .limit(1);
+  if (!quest || quest.status !== "published") {
+    res.status(400).json({ error: "quest_unavailable", message: "Квест недоступен" });
+    return;
+  }
+  if (quest.authorId === req.user.id) {
+    res.status(400).json({
+      error: "author_in_team",
+      message: "Автор квеста не может его проходить",
+    });
+    return;
+  }
+
+  const [team] = await db
+    .select()
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId))
+    .limit(1);
+  if (!team) {
+    res.status(404).json({ error: "team_not_found", message: "Команда не найдена" });
+    return;
+  }
+  const member = await db
+    .select({ id: teamMembersTable.id })
+    .from(teamMembersTable)
+    .where(
+      and(
+        eq(teamMembersTable.teamId, teamId),
+        eq(teamMembersTable.userId, req.user.id),
+      ),
+    )
+    .limit(1);
+  if (member.length === 0) {
+    res.status(403).json({ error: "not_in_team", message: "Вы не в этой команде" });
+    return;
+  }
+
+  // Author cannot be in the team
+  const allMembers = await db
+    .select({ userId: teamMembersTable.userId })
+    .from(teamMembersTable)
+    .where(eq(teamMembersTable.teamId, teamId));
+  if (allMembers.some((m) => m.userId === quest.authorId)) {
+    res.status(400).json({
+      error: "author_in_team",
+      message: "В команде автор квеста — нельзя его проходить",
+    });
+    return;
+  }
+
+  const lobbyCode = newLobbyCode();
+  const scheduledStartAt = new Date(Date.now() + startInMinutes * 60_000);
+
+  // Create leader's session
+  const [leaderSession] = await db
+    .insert(playSessionsTable)
+    .values({
+      questId,
+      userId: req.user.id,
+      teamId,
+      mode: "team",
+      status: "in_progress",
+      currentIndex: 0,
+      score: 0,
+      scheduledStartAt,
+      lobbyCode,
+    })
+    .returning();
+
+  // Push notifications + chat invite
+  const teamChannel = await db
+    .select({ id: chatChannelsTable.id })
+    .from(chatChannelsTable)
+    .where(eq(chatChannelsTable.teamId, teamId))
+    .limit(1);
+
+  const userIds = allMembers.map((m) => m.userId).filter((id) => id !== req.user!.id);
+  for (const uid of userIds) {
+    await pushNotification({
+      userId: uid,
+      kind: "lobby_invite",
+      title: `${req.user.nickname} зовёт на квест`,
+      body: `«${quest.title}» — старт через ${startInMinutes} мин. Код лобби: ${lobbyCode}`,
+      href: `/play/lobby/${lobbyCode}`,
+    });
+  }
+
+  if (teamChannel[0]) {
+    await db.insert(chatMessagesTable).values({
+      channelId: teamChannel[0].id,
+      userId: req.user.id,
+      body: `🎯 Старт квеста «${quest.title}» через ${startInMinutes} мин. Подключайтесь: код лобби ${lobbyCode}`,
+      attachment: { kind: "quest_link", questId },
+    });
+  }
+
+  res.json({
+    lobbyCode,
+    sessionId: leaderSession.id,
+    scheduledStartAt,
+    href: `/play/lobby/${lobbyCode}`,
+  });
+});
+
+router.post("/sessions/lobby/:code/join", async (req, res): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ error: "Не авторизован", message: "Войдите в аккаунт" });
+    return;
+  }
+  const code = String(req.params.code).toUpperCase();
+  const [anchor] = await db
+    .select()
+    .from(playSessionsTable)
+    .where(eq(playSessionsTable.lobbyCode, code))
+    .orderBy(playSessionsTable.id)
+    .limit(1);
+  if (!anchor) {
+    res.status(404).json({ error: "lobby_not_found", message: "Лобби не найдено" });
+    return;
+  }
+  if (!anchor.teamId) {
+    res.status(400).json({ error: "no_team", message: "У лобби нет команды" });
+    return;
+  }
+  // Verify membership
+  const member = await db
+    .select({ id: teamMembersTable.id })
+    .from(teamMembersTable)
+    .where(
+      and(
+        eq(teamMembersTable.teamId, anchor.teamId),
+        eq(teamMembersTable.userId, req.user.id),
+      ),
+    )
+    .limit(1);
+  if (member.length === 0) {
+    res.status(403).json({ error: "not_in_team", message: "Вы не в этой команде" });
+    return;
+  }
+  // Existing session?
+  const [existing] = await db
+    .select()
+    .from(playSessionsTable)
+    .where(
+      and(
+        eq(playSessionsTable.lobbyCode, code),
+        eq(playSessionsTable.userId, req.user.id),
+      ),
+    )
+    .limit(1);
+  if (existing) {
+    res.json({ sessionId: existing.id, lobbyCode: code });
+    return;
+  }
+  const [created] = await db
+    .insert(playSessionsTable)
+    .values({
+      questId: anchor.questId,
+      userId: req.user.id,
+      teamId: anchor.teamId,
+      mode: "team",
+      status: "in_progress",
+      currentIndex: 0,
+      score: 0,
+      scheduledStartAt: anchor.scheduledStartAt,
+      lobbyCode: code,
+    })
+    .returning();
+  res.json({ sessionId: created.id, lobbyCode: code });
+});
+
+router.get("/sessions/lobby/:code", async (req, res): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ error: "Не авторизован", message: "Войдите" });
+    return;
+  }
+  const code = String(req.params.code).toUpperCase();
+  const sessions = await db
+    .select()
+    .from(playSessionsTable)
+    .where(eq(playSessionsTable.lobbyCode, code))
+    .orderBy(playSessionsTable.startedAt);
+  if (sessions.length === 0) {
+    res.status(404).json({ error: "lobby_not_found", message: "Лобби не найдено" });
+    return;
+  }
+  const anchor = sessions[0];
+  const [quest] = await db
+    .select()
+    .from(questsTable)
+    .where(eq(questsTable.id, anchor.questId))
+    .limit(1);
+  const [team] = anchor.teamId
+    ? await db
+        .select()
+        .from(teamsTable)
+        .where(eq(teamsTable.id, anchor.teamId))
+        .limit(1)
+    : [null];
+
+  const userIds = sessions.map((s) => s.userId);
+  const users = userIds.length
+    ? await db
+        .select({
+          id: usersTable.id,
+          nickname: usersTable.nickname,
+          activeAvatarSlot: usersTable.activeAvatarSlot,
+          avatarSlots: usersTable.avatarSlots,
+          customAvatarUrl: usersTable.customAvatarUrl,
+        })
+        .from(usersTable)
+        .where(inArray(usersTable.id, userIds))
+    : [];
+  const userMap = new Map(users.map((u) => [u.id, u]));
+
+  const [{ totalCps = 0 } = {}] = await db
+    .select({ totalCps: sql<number>`count(*)::int` })
+    .from(checkpointsTable)
+    .where(eq(checkpointsTable.questId, anchor.questId));
+
+  const standings = sessions
+    .map((s) => {
+      const u = userMap.get(s.userId);
+      return {
+        userId: s.userId,
+        sessionId: s.id,
+        nickname: u?.nickname ?? "?",
+        avatar: u?.customAvatarUrl ?? null,
+        score: s.score,
+        currentIndex: s.currentIndex,
+        status: s.status,
+        finishedAt: s.finishedAt,
+        isLeader: s.userId === anchor.userId,
+      };
+    })
+    .sort((a, b) => {
+      if (a.status === "completed" && b.status !== "completed") return -1;
+      if (b.status === "completed" && a.status !== "completed") return 1;
+      if (b.score !== a.score) return b.score - a.score;
+      return b.currentIndex - a.currentIndex;
+    });
+
+  const everyoneFinished = sessions.every((s) => s.status !== "in_progress");
+
+  res.json({
+    lobbyCode: code,
+    quest: quest ? questDto(quest) : null,
+    team: team ? { id: team.id, name: team.name } : null,
+    leaderUserId: anchor.userId,
+    scheduledStartAt: anchor.scheduledStartAt,
+    totalCheckpoints: totalCps,
+    standings,
+    everyoneFinished,
+    canStart: anchor.scheduledStartAt
+      ? new Date() >= new Date(anchor.scheduledStartAt)
+      : true,
   });
 });
 

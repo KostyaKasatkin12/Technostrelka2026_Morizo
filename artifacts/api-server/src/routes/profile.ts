@@ -32,6 +32,15 @@ router.patch("/profile", async (req, res): Promise<void> => {
   if (data.activeAvatarSlot !== undefined)
     updates.activeAvatarSlot = data.activeAvatarSlot;
 
+  // Custom uploaded media (not in OpenAPI yet) — accept raw fields if present
+  const raw = req.body as Record<string, unknown>;
+  if (typeof raw.customAvatarUrl === "string" || raw.customAvatarUrl === null) {
+    updates.customAvatarUrl = raw.customAvatarUrl ?? null;
+  }
+  if (typeof raw.customBannerUrl === "string" || raw.customBannerUrl === null) {
+    updates.customBannerUrl = raw.customBannerUrl ?? null;
+  }
+
   if (Object.keys(updates).length === 0) {
     res.json(userDto(req.user));
     return;

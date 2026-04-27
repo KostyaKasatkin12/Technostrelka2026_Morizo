@@ -53,6 +53,16 @@ export const usersTable = pgTable(
       .notNull()
       .default(sql`'[]'::jsonb`),
     activeAvatarSlot: integer("active_avatar_slot").notNull().default(0),
+    customAvatarUrl: text("custom_avatar_url"),
+    customBannerUrl: text("custom_banner_url"),
+    equippedItems: jsonb("equipped_items")
+      .$type<{ hat?: string; shirt?: string; pants?: string; glasses?: string; jacket?: string }>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    purchasedItems: jsonb("purchased_items")
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -191,11 +201,65 @@ export const playSessionsTable = pgTable(
       .notNull()
       .defaultNow(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
+    scheduledStartAt: timestamp("scheduled_start_at", { withTimezone: true }),
+    lobbyCode: varchar("lobby_code", { length: 16 }),
   },
   (t) => ({
     userIdx: index("play_sessions_user_idx").on(t.userId),
     questIdx: index("play_sessions_quest_idx").on(t.questId),
     statusIdx: index("play_sessions_status_idx").on(t.status),
+    lobbyIdx: index("play_sessions_lobby_idx").on(t.lobbyCode),
+  }),
+);
+
+export const reportsTable = pgTable(
+  "reports",
+  {
+    id: serial("id").primaryKey(),
+    questId: integer("quest_id").references(() => questsTable.id, {
+      onDelete: "cascade",
+    }),
+    checkpointId: integer("checkpoint_id").references(() => checkpointsTable.id, {
+      onDelete: "cascade",
+    }),
+    reporterId: integer("reporter_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("open"),
+    moderatorId: integer("moderator_id").references(() => usersTable.id, {
+      onDelete: "set null",
+    }),
+    moderatorNote: text("moderator_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => ({
+    questIdx: index("reports_quest_idx").on(t.questId),
+    statusIdx: index("reports_status_idx").on(t.status),
+  }),
+);
+
+export const notificationsTable = pgTable(
+  "notifications",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 32 }).notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    href: text("href"),
+    isRead: boolean("is_read").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    userIdx: index("notifications_user_idx").on(t.userId, t.createdAt),
   }),
 );
 

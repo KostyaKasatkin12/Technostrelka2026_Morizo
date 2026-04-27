@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { useEffect, useRef, useState } from "react";
+import { loadYandexMaps, NIZHNY_NOVGOROD } from "@/lib/yandex-maps";
 
 type Point = {
   lat: number;
@@ -19,50 +18,71 @@ export function QuestMap({
   height?: number;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
+  const mapRef = useRef<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     if (!containerRef.current || points.length === 0) return;
 
-    const map = L.map(containerRef.current, {
-      zoomControl: true,
-      scrollWheelZoom: false,
-    });
-    mapRef.current = map;
+    loadYandexMaps()
+      .then((ymaps) => {
+        if (cancelled || !containerRef.current) return;
+        const center: [number, number] = [points[0].lat, points[0].lng];
+        const map = new ymaps.Map(containerRef.current, {
+          center,
+          zoom: 14,
+          controls: ["zoomControl", "fullscreenControl"],
+        });
+        mapRef.current = map;
 
-    L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        attribution: "© OpenStreetMap",
-        maxZoom: 19,
-      },
-    ).addTo(map);
+        // Polyline route between points
+        if (points.length > 1) {
+          const line = new ymaps.Polyline(
+            points.map((p) => [p.lat, p.lng]),
+            {},
+            {
+              strokeColor: "#22d3ee",
+              strokeWidth: 3,
+              strokeStyle: "shortdash",
+            },
+          );
+          map.geoObjects.add(line);
+        }
 
-    const latlngs: L.LatLngTuple[] = points.map((p) => [p.lat, p.lng]);
-    const polyline = L.polyline(latlngs, {
-      color: "#22d3ee",
-      weight: 3,
-      dashArray: "6 6",
-    }).addTo(map);
+        points.forEach((p) => {
+          const color = p.done ? "#22c55e" : p.active ? "#f59e0b" : "#a1a1aa";
+          const placemark = new ymaps.Placemark(
+            [p.lat, p.lng],
+            {
+              balloonContent: `<strong>${p.index + 1}. ${escapeHtml(p.name)}</strong>`,
+              iconCaption: String(p.index + 1),
+            },
+            {
+              preset: "islands#circleIcon",
+              iconColor: color,
+            },
+          );
+          map.geoObjects.add(placemark);
+        });
 
-    points.forEach((p) => {
-      const color = p.done ? "#22c55e" : p.active ? "#f59e0b" : "#a1a1aa";
-      const icon = L.divIcon({
-        className: "morizo-marker",
-        html: `<div style="background:${color};color:#fff;border:2px solid #0a0a0a;border-radius:9999px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;font-family:monospace;box-shadow:0 2px 6px rgba(0,0,0,.3)">${p.index + 1}</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
+        try {
+          map.setBounds(map.geoObjects.getBounds(), {
+            checkZoomRange: true,
+            zoomMargin: 30,
+          });
+        } catch {}
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
       });
-      L.marker([p.lat, p.lng], { icon }).bindPopup(
-        `<strong>${p.index + 1}. ${escapeHtml(p.name)}</strong>`,
-      ).addTo(map);
-    });
-
-    map.fitBounds(polyline.getBounds().pad(0.2));
 
     return () => {
-      map.remove();
-      mapRef.current = null;
+      cancelled = true;
+      if (mapRef.current) {
+        mapRef.current.destroy();
+        mapRef.current = null;
+      }
     };
   }, [points]);
 
@@ -73,6 +93,18 @@ export function QuestMap({
         className="border-2 border-dashed border-border bg-card/50 flex items-center justify-center text-muted-foreground font-mono text-sm"
       >
         Нет точек на карте
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        style={{ height }}
+        className="border-2 border-destructive bg-destructive/5 flex flex-col items-center justify-center text-destructive font-mono text-xs p-4 text-center"
+      >
+        <span className="font-black uppercase mb-2">Карта недоступна</span>
+        <span>{error}</span>
       </div>
     );
   }
@@ -93,3 +125,5 @@ function escapeHtml(s: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+export { NIZHNY_NOVGOROD };

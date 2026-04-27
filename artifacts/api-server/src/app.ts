@@ -16,6 +16,10 @@ import adminRouter from "./routes/admin.ts";
 import aiRouter from "./routes/ai.ts";
 import statsRouter from "./routes/stats.ts";
 import chatRouter from "./routes/chat.ts";
+import uploadsRouter from "./routes/uploads.ts";
+import shopRouter from "./routes/shop.ts";
+import reportsRouter from "./routes/reports.ts";
+import notificationsRouter from "./routes/notifications.ts";
 
 export function buildApiApp(): Express {
   const app = express();
@@ -51,6 +55,10 @@ export function buildApiApp(): Express {
   app.use(aiRouter);
   app.use(statsRouter);
   app.use(chatRouter);
+  app.use(uploadsRouter);
+  app.use(shopRouter);
+  app.use(reportsRouter);
+  app.use(notificationsRouter);
 
   app.use((req: Request, res: Response): void => {
     res.status(404).json({ error: "Маршрут не найден", path: req.path });
