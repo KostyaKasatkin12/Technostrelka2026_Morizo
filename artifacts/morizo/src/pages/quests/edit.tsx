@@ -1,5 +1,5 @@
 import { useParams, useLocation, Link } from "wouter";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import {
   useGetMe,
   useGetQuest,
@@ -30,6 +30,8 @@ import {
   ArrowLeft,
   Send,
   MapPin,
+  Upload,
+  ImageIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { QuestStatusBadge } from "@/components/quest-status-badge";
@@ -48,6 +50,9 @@ export default function QuestEdit() {
   const createCp = useCreateCheckpoint();
   const updateCp = useUpdateCheckpoint();
   const deleteCp = useDeleteCheckpoint();
+
+  const coverFileRef = useRef<HTMLInputElement>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
 
   const [meta, setMeta] = useState<{
     title: string;
@@ -130,6 +135,35 @@ export default function QuestEdit() {
     );
   };
 
+  const uploadCover = useCallback(
+    async (file: File) => {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Файл слишком большой (максимум 5 МБ)");
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      setCoverUploading(true);
+      try {
+        const res = await fetch("/api/uploads/image", {
+          method: "POST",
+          credentials: "include",
+          body: fd,
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.message ?? "Не удалось загрузить");
+        setMeta((prev) => prev ? { ...prev, coverUrl: json.url } : prev);
+        toast.success("Обложка загружена");
+      } catch (err: unknown) {
+        toast.error(err instanceof Error ? err.message : "Ошибка загрузки");
+      } finally {
+        setCoverUploading(false);
+        if (coverFileRef.current) coverFileRef.current.value = "";
+      }
+    },
+    [],
+  );
+
   const routePoints = checkpoints.map((c, i) => ({
     lat: c.lat,
     lng: c.lng,
@@ -195,13 +229,57 @@ export default function QuestEdit() {
               className="rounded-none border-2 h-12 mt-1"
             />
           </div>
-          <div>
-            <Label className="text-xs font-bold uppercase">Обложка URL</Label>
-            <Input
-              value={meta.coverUrl}
-              onChange={(e) => setMeta({ ...meta, coverUrl: e.target.value })}
-              className="rounded-none border-2 h-12 mt-1"
-            />
+          <div className="col-span-2">
+            <Label className="text-xs font-bold uppercase">Обложка</Label>
+            <div className="mt-1 flex flex-col gap-2">
+              {meta.coverUrl ? (
+                <div className="relative border-2 border-border bg-muted overflow-hidden h-36 w-full">
+                  <img
+                    src={meta.coverUrl}
+                    alt="Обложка"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMeta({ ...meta, coverUrl: "" })}
+                    className="absolute top-2 right-2 bg-background/80 border border-border px-2 py-0.5 text-xs font-mono hover:bg-destructive hover:text-destructive-foreground"
+                  >
+                    Убрать
+                  </button>
+                </div>
+              ) : (
+                <div className="h-36 border-2 border-dashed border-border bg-muted/30 flex items-center justify-center">
+                  <ImageIcon className="h-10 w-10 text-muted-foreground/40" />
+                </div>
+              )}
+              <input
+                ref={coverFileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadCover(file);
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={coverUploading}
+                onClick={() => coverFileRef.current?.click()}
+                className="rounded-none border-2 h-10 font-bold uppercase text-sm w-full"
+              >
+                {coverUploading ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4 mr-2" />
+                )}
+                {coverUploading ? "Загрузка…" : "Загрузить с компьютера"}
+              </Button>
+            </div>
           </div>
           <div>
             <Label className="text-xs font-bold uppercase">Сложность</Label>
@@ -295,6 +373,18 @@ export default function QuestEdit() {
             />
           ))}
         </div>
+
+        {checkpoints.length < 3 && (
+          <div className="mt-3 border-2 border-secondary/60 bg-secondary/10 px-4 py-3 flex items-center gap-3">
+            <span className="text-sm font-bold font-mono text-secondary">
+              Нужно ещё{" "}
+              {3 - checkpoints.length === 1
+                ? "1 точку"
+                : `${3 - checkpoints.length} точки`}{" "}
+              перед отправкой на модерацию
+            </span>
+          </div>
+        )}
 
         <NewCheckpoint
           onCreate={(payload) =>

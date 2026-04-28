@@ -19,7 +19,7 @@ import {
 
 const router: IRouter = Router();
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 router.get("/quests/featured", async (_req, res): Promise<void> => {
   const rows = await db
@@ -236,10 +236,10 @@ router.post("/quests/:id/submit", async (req, res): Promise<void> => {
     .select({ n: sql<number>`count(*)::int` })
     .from(checkpointsTable)
     .where(eq(checkpointsTable.questId, existing.id));
-  if (Number(cpCount[0]?.n ?? 0) < 2) {
+  if (Number(cpCount[0]?.n ?? 0) < 3) {
     res
       .status(400)
-      .json({ error: "Добавьте минимум 2 точки маршрута перед отправкой" });
+      .json({ error: "Добавьте минимум 3 точки маршрута перед отправкой" });
     return;
   }
   const [updated] = await db
