@@ -29,7 +29,6 @@ import {
   Trash2,
   ArrowLeft,
   Send,
-  Search,
   MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -605,6 +604,8 @@ function CheckpointForm({
   );
 }
 
+type AddressSuggestion = { displayName: string; value: string };
+
 function CheckpointPicker({
   lat,
   lng,
@@ -614,13 +615,19 @@ function CheckpointPicker({
   lng: number;
   onChange: (lat: number, lng: number) => void;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const suggestContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const placemarkRef = useRef<any>(null);
   const ymapsRef = useRef<any>(null);
   const onChangeRef = useRef(onChange);
   const initialCoordsRef = useRef<[number, number]>([lat, lng]);
+  const debounceRef = useRef<number | null>(null);
+
   const [address, setAddress] = useState("");
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [loadingSuggest, setLoadingSuggest] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
   const [mapError, setMapError] = useState(false);
 
@@ -634,11 +641,11 @@ function CheckpointPicker({
 
     loadYandexMaps()
       .then((ymaps) => {
-        if (cancelled || !containerRef.current) return;
+        if (cancelled || !mapContainerRef.current) return;
         ymapsRef.current = ymaps;
 
         const map = new ymaps.Map(
-          containerRef.current,
+          mapContainerRef.current,
           { center: [initLat, initLng], zoom: 15, controls: ["zoomControl"] },
           { suppressMapOpenBlock: true },
         );
@@ -676,58 +683,98 @@ function CheckpointPicker({
     };
   }, []);
 
-  const runGeocode = async () => {
-    if (!address.trim() || !ymapsRef.current) return;
+  useEffect(() => {
+    function onClickOutside(e: MouseEvent) {
+      if (
+        suggestContainerRef.current &&
+        !suggestContainerRef.current.contains(e.target as Node)
+      ) {
+        setSuggestOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  function fetchSuggestions(query: string) {
+    if (!ymapsRef.current?.suggest || !query.trim()) {
+      setSuggestions([]);
+      setSuggestOpen(false);
+      return;
+    }
+    setLoadingSuggest(true);
+    ymapsRef.current
+      .suggest(query, { results: 6 })
+      .then((items: AddressSuggestion[]) => {
+        setSuggestions(items ?? []);
+        setSuggestOpen((items ?? []).length > 0);
+      })
+      .catch(() => setSuggestions([]))
+      .finally(() => setLoadingSuggest(false));
+  }
+
+  function handleAddressChange(v: string) {
+    setAddress(v);
+    if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    debounceRef.current = window.setTimeout(() => fetchSuggestions(v), 250);
+  }
+
+  async function pickSuggestion(s: AddressSuggestion) {
+    setSuggestOpen(false);
+    setAddress(s.value);
+    if (!ymapsRef.current) return;
     setGeocoding(true);
     try {
-      const result = await ymapsRef.current.geocode(
-        `Нижний Новгород, ${address}`,
-        { results: 1 },
-      );
+      const result = await ymapsRef.current.geocode(s.value, { results: 1 });
       const obj = result.geoObjects.get(0);
-      if (!obj) {
-        toast.error("Адрес не найден");
-        return;
-      }
+      if (!obj) return;
       const coords = obj.geometry.getCoordinates() as [number, number];
       placemarkRef.current?.geometry.setCoordinates(coords);
       mapRef.current?.setCenter(coords, 16);
       onChangeRef.current(coords[0], coords[1]);
     } catch {
-      toast.error("Ошибка поиска адреса");
+      toast.error("Ошибка геокодирования");
     } finally {
       setGeocoding(false);
     }
-  };
+  }
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-2">
-        <Input
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              void runGeocode();
-            }
-          }}
-          placeholder="Введи адрес или название места…"
-          className="rounded-none border-2 flex-1"
-        />
-        <Button
-          type="button"
-          variant="outline"
-          onClick={runGeocode}
-          disabled={geocoding || !address.trim()}
-          className="rounded-none border-2 shrink-0"
-        >
-          {geocoding ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Search className="h-4 w-4" />
+      <div ref={suggestContainerRef} className="relative">
+        <div className="relative">
+          <Input
+            value={address}
+            onChange={(e) => handleAddressChange(e.target.value)}
+            onFocus={() => {
+              if (suggestions.length > 0) setSuggestOpen(true);
+            }}
+            placeholder="Начни вводить адрес или место…"
+            className="rounded-none border-2 pr-8"
+          />
+          {(loadingSuggest || geocoding) && (
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
           )}
-        </Button>
+        </div>
+
+        {suggestOpen && suggestions.length > 0 && (
+          <div className="absolute left-0 right-0 top-full mt-1 z-50 border-2 border-border bg-popover shadow-[4px_4px_0px_0px_hsl(var(--primary))] max-h-52 overflow-auto">
+            {suggestions.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => void pickSuggestion(s)}
+                className="w-full text-left px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground flex items-start gap-2 border-b border-border/50 last:border-b-0"
+              >
+                <MapPin className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
+                <span
+                  dangerouslySetInnerHTML={{ __html: s.displayName }}
+                  className="font-mono text-xs"
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {mapError ? (
@@ -736,7 +783,7 @@ function CheckpointPicker({
         </div>
       ) : (
         <div
-          ref={containerRef}
+          ref={mapContainerRef}
           className="h-52 border-2 border-border w-full"
           style={{ position: "relative" }}
         />

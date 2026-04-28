@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 
 const registerSchema = z.object({
   email: z.string().email("Неверный формат email"),
@@ -23,6 +24,7 @@ export default function Register() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const registerMutation = useRegister();
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
@@ -65,9 +67,9 @@ export default function Register() {
                 <FormItem>
                   <FormLabel className="uppercase text-xs font-bold text-muted-foreground">Никнейм</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="GhostFace_99" 
-                      {...field} 
+                    <Input
+                      placeholder="GhostFace_99"
+                      {...field}
                       className="h-12 border-2 focus-visible:ring-primary focus-visible:border-primary rounded-none bg-background font-mono"
                       data-testid="input-nickname"
                     />
@@ -84,9 +86,9 @@ export default function Register() {
                 <FormItem>
                   <FormLabel className="uppercase text-xs font-bold text-muted-foreground">Email</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="твой@email.ru" 
-                      {...field} 
+                    <Input
+                      placeholder="твой@email.ru"
+                      {...field}
                       className="h-12 border-2 focus-visible:ring-primary focus-visible:border-primary rounded-none bg-background font-mono"
                       data-testid="input-email"
                     />
@@ -103,13 +105,24 @@ export default function Register() {
                 <FormItem>
                   <FormLabel className="uppercase text-xs font-bold text-muted-foreground">Пароль</FormLabel>
                   <FormControl>
-                    <Input 
-                      type="password" 
-                      placeholder="Минимум 6 символов" 
-                      {...field} 
-                      className="h-12 border-2 focus-visible:ring-primary focus-visible:border-primary rounded-none bg-background font-mono"
-                      data-testid="input-password"
-                    />
+                    <div className="relative">
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Минимум 6 символов"
+                        {...field}
+                        className="h-12 border-2 focus-visible:ring-primary focus-visible:border-primary rounded-none bg-background font-mono pr-12"
+                        data-testid="input-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        tabIndex={-1}
+                        aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                      >
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      </button>
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -145,8 +158,8 @@ export default function Register() {
               </div>
             )}
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full h-12 bg-primary text-primary-foreground hover:bg-primary/90 rounded-none font-bold uppercase tracking-wider text-lg"
               disabled={registerMutation.isPending}
               data-testid="button-register"

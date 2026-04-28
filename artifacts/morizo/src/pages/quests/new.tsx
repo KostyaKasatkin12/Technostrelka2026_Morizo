@@ -21,6 +21,7 @@ import {
   ImageIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { CityAutocomplete } from "@/components/city-autocomplete";
 
 const COVER_PRESETS = [
   "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=1200",
@@ -30,6 +31,10 @@ const COVER_PRESETS = [
   "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=1200",
   "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200",
 ];
+
+const TITLE_MIN = 5;
+const TITLE_MAX = 120;
+const DESC_MIN = 30;
 
 type VerdictIssue = {
   severity: "info" | "warning" | "error";
@@ -118,7 +123,7 @@ export default function QuestNew() {
   };
 
   const canValidate =
-    title.length >= 3 && description.length >= 20 && district.length >= 2;
+    title.length >= TITLE_MIN && description.length >= DESC_MIN && district.length >= 2;
 
   const verdictMeta = verdict
     ? verdict.status === "approved"
@@ -165,39 +170,67 @@ export default function QuestNew() {
       <form onSubmit={submit} className="space-y-5">
         <div className="border-2 border-border bg-card p-5 space-y-5">
           <div>
-            <Label className="text-xs font-bold uppercase">Название</Label>
+            <div className="flex items-center justify-between mb-1">
+              <Label className="text-xs font-bold uppercase">Название</Label>
+              <span
+                className={`text-[11px] font-mono tabular-nums ${
+                  title.length < TITLE_MIN ? "text-destructive" : "text-muted-foreground"
+                }`}
+              >
+                {title.length} / {TITLE_MIN} символов
+              </span>
+            </div>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              minLength={3}
-              maxLength={120}
+              minLength={TITLE_MIN}
+              maxLength={TITLE_MAX}
               placeholder="Например: Тайны заречной слободы"
-              className="rounded-none border-2 h-12 mt-1"
+              className="rounded-none border-2 h-12"
             />
+            {title.length > 0 && title.length < TITLE_MIN && (
+              <p className="text-[11px] text-destructive font-mono mt-1">
+                Нужно ещё {TITLE_MIN - title.length} симв.
+              </p>
+            )}
           </div>
 
           <div>
-            <Label className="text-xs font-bold uppercase">Описание</Label>
+            <div className="flex items-center justify-between mb-1">
+              <Label className="text-xs font-bold uppercase">Описание</Label>
+              <span
+                className={`text-[11px] font-mono tabular-nums ${
+                  description.length < DESC_MIN ? "text-destructive" : "text-muted-foreground"
+                }`}
+              >
+                {description.length} / {DESC_MIN} символов
+              </span>
+            </div>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
               rows={5}
-              minLength={20}
+              minLength={DESC_MIN}
               placeholder="Расскажи, что игрок увидит, какую загадку решит..."
-              className="rounded-none border-2 mt-1"
+              className="rounded-none border-2"
             />
+            {description.length > 0 && description.length < DESC_MIN && (
+              <p className="text-[11px] text-destructive font-mono mt-1">
+                Нужно ещё {DESC_MIN - description.length} симв.
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label className="text-xs font-bold uppercase">Город</Label>
-              <Input
+              <Label className="text-xs font-bold uppercase mb-1 block">Город</Label>
+              <CityAutocomplete
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-                required
-                className="rounded-none border-2 h-12 mt-1"
+                onChange={setCity}
+                placeholder="Нижний Новгород..."
+                className="mt-0"
               />
             </div>
             <div>
@@ -281,7 +314,6 @@ export default function QuestNew() {
           </div>
         </div>
 
-        {/* AI Assistant block */}
         <motion.div
           layout
           className="border-2 border-secondary bg-card relative overflow-hidden"
@@ -357,7 +389,6 @@ export default function QuestNew() {
                     </div>
                   </div>
 
-                  {/* Score bar */}
                   <div className="h-2 bg-background border border-border mt-3 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
