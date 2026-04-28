@@ -2,6 +2,7 @@ import { useParams, Link, useLocation } from "wouter";
 import {
   useGetMe,
   useGetQuest,
+  useGetQuestSessions,
   useStartSession,
   useSubmitQuest,
   useArchiveQuest,
@@ -30,6 +31,8 @@ import {
   Car,
   Bike,
   Mountain,
+  Trophy,
+  CalendarDays,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -55,6 +58,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+function formatTimeTaken(seconds: number | undefined): string {
+  if (!seconds || seconds <= 0) return "—";
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  if (m === 0) return `${s} с`;
+  if (s === 0) return `${m} мин`;
+  return `${m} мин ${s} с`;
+}
+
+function formatDate(dateStr: string | Date | undefined): string {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+}
+
 const TRAVEL_MODES: { value: "foot" | "transport" | "public_transport" | "dirt_road" | "off_road"; label: string; bonus: string; icon: (props: { className?: string }) => JSX.Element }[] = [
   { value: "foot", label: "Пешком", bonus: "×1.2 к очкам", icon: Footprints },
   { value: "public_transport", label: "Общественный транспорт", bonus: "×1.0 к очкам", icon: Bus },
@@ -70,6 +88,7 @@ export default function QuestDetail() {
   const qc = useQueryClient();
   const { data: me } = useGetMe();
   const { data, isLoading } = useGetQuest(id);
+  const { data: sessionsStats } = useGetQuestSessions(id, { limit: 5 }, { query: { enabled: !!id } });
   const { data: myTeams } = useListMyTeams({ query: { enabled: !!me?.user } });
   const startSession = useStartSession();
   const submitQuest = useSubmitQuest();
@@ -338,6 +357,61 @@ export default function QuestDetail() {
               ))
             )}
           </div>
+
+          {sessionsStats && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-4">
+                <h2 className="text-2xl font-black uppercase">Последние прохождения</h2>
+                <div className="flex flex-wrap gap-3">
+                  <span className="border border-border px-3 py-1 text-xs font-bold font-mono uppercase flex items-center gap-1.5">
+                    <Trophy className="h-3 w-3 text-primary" />
+                    {sessionsStats.totalCompleted} прохождений
+                  </span>
+                  {sessionsStats.totalCompleted > 0 && (
+                    <span className="border border-border px-3 py-1 text-xs font-bold font-mono uppercase flex items-center gap-1.5">
+                      <Star className="h-3 w-3 fill-primary text-primary" />
+                      Средний счёт: {Math.round(sessionsStats.avgScore)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {sessionsStats.recentRuns.length === 0 ? (
+                <p className="text-muted-foreground font-mono text-sm">
+                  Пока никто не прошёл этот квест. Будь первым!
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {sessionsStats.recentRuns.map((run, i) => (
+                    <div
+                      key={run.sessionId}
+                      className="border-2 border-border bg-card p-3 flex items-center gap-4"
+                    >
+                      <div className="shrink-0 w-8 h-8 border-2 border-border text-muted-foreground font-black font-mono text-sm flex items-center justify-center">
+                        {i + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-sm uppercase truncate">@{run.nickname}</p>
+                      </div>
+                      <div className="text-right shrink-0 space-y-0.5">
+                        <p className="font-black font-mono text-primary text-sm">
+                          {run.score.toLocaleString("ru-RU")} очков
+                        </p>
+                        <p className="text-[10px] font-mono text-muted-foreground flex items-center justify-end gap-1">
+                          <Clock className="h-3 w-3" />
+                          {formatTimeTaken(run.timeTakenSeconds)}
+                        </p>
+                        <p className="text-[10px] font-mono text-muted-foreground flex items-center justify-end gap-1">
+                          <CalendarDays className="h-3 w-3" />
+                          {formatDate(run.finishedAt)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 self-start">

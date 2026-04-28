@@ -368,6 +368,20 @@ export interface QuestListResponse {
   pageSize: number;
 }
 
+export interface QuestRunEntry {
+  sessionId: number;
+  nickname: string;
+  score: number;
+  timeTakenSeconds?: number;
+  finishedAt: string;
+}
+
+export interface QuestSessionsStats {
+  totalCompleted: number;
+  avgScore: number;
+  recentRuns: QuestRunEntry[];
+}
+
 export interface CreateQuestBody {
   /** @minLength 5 */
   title: string;
@@ -718,6 +732,14 @@ export const ListQuestsSort = {
   popular: "popular",
   rating: "rating",
 } as const;
+
+export type GetQuestSessionsParams = {
+  /**
+   * @minimum 1
+   * @maximum 20
+   */
+  limit?: number;
+};
 
 export type LeaderboardTeamsParams = {
   period?: LeaderboardTeamsPeriod;

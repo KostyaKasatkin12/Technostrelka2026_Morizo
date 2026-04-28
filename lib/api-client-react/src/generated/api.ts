@@ -34,6 +34,7 @@ import type {
   CreateCheckpointBody,
   CreateQuestBody,
   CreateTeamBody,
+  GetQuestSessionsParams,
   HealthStatus,
   JoinTeamBody,
   LeaderboardEntry,
@@ -48,6 +49,7 @@ import type {
   Quest,
   QuestDetail,
   QuestListResponse,
+  QuestSessionsStats,
   RegisterBody,
   RejectQuestBody,
   SearchChatUsersParams,
@@ -961,6 +963,116 @@ export const useSubmitQuest = <
 > => {
   return useMutation(getSubmitQuestMutationOptions(options));
 };
+
+/**
+ * @summary Completion stats and recent runs for a quest
+ */
+export const getGetQuestSessionsUrl = (
+  id: number,
+  params?: GetQuestSessionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/quests/${id}/sessions?${stringifiedParams}`
+    : `/api/quests/${id}/sessions`;
+};
+
+export const getQuestSessions = async (
+  id: number,
+  params?: GetQuestSessionsParams,
+  options?: RequestInit,
+): Promise<QuestSessionsStats> => {
+  return customFetch<QuestSessionsStats>(getGetQuestSessionsUrl(id, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetQuestSessionsQueryKey = (
+  id: number,
+  params?: GetQuestSessionsParams,
+) => {
+  return [`/api/quests/${id}/sessions`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetQuestSessionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getQuestSessions>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: GetQuestSessionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getQuestSessions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetQuestSessionsQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getQuestSessions>>
+  > = ({ signal }) =>
+    getQuestSessions(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getQuestSessions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetQuestSessionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getQuestSessions>>
+>;
+export type GetQuestSessionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Completion stats and recent runs for a quest
+ */
+
+export function useGetQuestSessions<
+  TData = Awaited<ReturnType<typeof getQuestSessions>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: GetQuestSessionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getQuestSessions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetQuestSessionsQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Archive published quest

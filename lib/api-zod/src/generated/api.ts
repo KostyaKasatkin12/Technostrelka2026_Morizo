@@ -416,6 +416,38 @@ export const SubmitQuestResponse = zod.object({
 });
 
 /**
+ * @summary Completion stats and recent runs for a quest
+ */
+export const GetQuestSessionsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const getQuestSessionsQueryLimitDefault = 5;
+export const getQuestSessionsQueryLimitMax = 20;
+
+export const GetQuestSessionsQueryParams = zod.object({
+  limit: zod.coerce
+    .number()
+    .min(1)
+    .max(getQuestSessionsQueryLimitMax)
+    .default(getQuestSessionsQueryLimitDefault),
+});
+
+export const GetQuestSessionsResponse = zod.object({
+  totalCompleted: zod.number(),
+  avgScore: zod.number(),
+  recentRuns: zod.array(
+    zod.object({
+      sessionId: zod.number(),
+      nickname: zod.string(),
+      score: zod.number(),
+      timeTakenSeconds: zod.number().optional(),
+      finishedAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
  * @summary Archive published quest
  */
 export const ArchiveQuestParams = zod.object({

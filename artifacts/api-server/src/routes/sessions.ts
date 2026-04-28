@@ -21,6 +21,8 @@ import {
   SubmitAnswerBody,
   SubmitAnswerParams,
   AbandonSessionParams,
+  GetQuestSessionsParams,
+  GetQuestSessionsQueryParams,
 } from "@workspace/api-zod";
 import { questDto, checkpointDto } from "../lib/quest-formatters.ts";
 import { pushNotification } from "./notifications.ts";
@@ -108,6 +110,69 @@ async function sessionSummary(s: typeof playSessionsTable.$inferSelect) {
     finishedAt: s.finishedAt ?? undefined,
   };
 }
+
+router.get("/quests/:id/sessions", async (req, res): Promise<void> => {
+  const paramsResult = GetQuestSessionsParams.safeParse(req.params);
+  if (!paramsResult.success) {
+    res.status(400).json({ error: paramsResult.error.message });
+    return;
+  }
+  const queryResult = GetQuestSessionsQueryParams.safeParse(req.query);
+  if (!queryResult.success) {
+    res.status(400).json({ error: queryResult.error.message });
+    return;
+  }
+  const questId = paramsResult.data.id;
+  const limit = queryResult.data.limit;
+
+  const completedSessions = await db
+    .select({
+      id: playSessionsTable.id,
+      userId: playSessionsTable.userId,
+      score: playSessionsTable.score,
+      startedAt: playSessionsTable.startedAt,
+      finishedAt: playSessionsTable.finishedAt,
+    })
+    .from(playSessionsTable)
+    .where(
+      and(
+        eq(playSessionsTable.questId, questId),
+        eq(playSessionsTable.status, "completed"),
+      ),
+    )
+    .orderBy(desc(playSessionsTable.finishedAt));
+
+  const totalCompleted = completedSessions.length;
+  const avgScore =
+    totalCompleted > 0
+      ? completedSessions.reduce((sum, s) => sum + s.score, 0) / totalCompleted
+      : 0;
+
+  const recentRaw = completedSessions.slice(0, limit);
+
+  const userIds = [...new Set(recentRaw.map((s) => s.userId))];
+  const users =
+    userIds.length > 0
+      ? await db
+          .select({ id: usersTable.id, nickname: usersTable.nickname })
+          .from(usersTable)
+          .where(inArray(usersTable.id, userIds))
+      : [];
+  const nicknameMap = new Map(users.map((u) => [u.id, u.nickname]));
+
+  const recentRuns = recentRaw.map((s) => ({
+    sessionId: s.id,
+    nickname: nicknameMap.get(s.userId) ?? "—",
+    score: s.score,
+    timeTakenSeconds:
+      s.finishedAt && s.startedAt
+        ? Math.round((s.finishedAt.getTime() - s.startedAt.getTime()) / 1000)
+        : undefined,
+    finishedAt: s.finishedAt,
+  }));
+
+  res.json({ totalCompleted, avgScore: Math.round(avgScore), recentRuns });
+});
 
 router.post("/sessions/start", async (req, res): Promise<void> => {
   if (!req.user) {

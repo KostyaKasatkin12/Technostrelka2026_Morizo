@@ -213,6 +213,26 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Quest" }
 
+  /quests/{id}/sessions:
+    get:
+      operationId: getQuestSessions
+      tags: [quests]
+      summary: Completion stats and recent runs for a quest
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 20, default: 5 }
+      responses:
+        "200":
+          description: Quest sessions stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuestSessionsStats" }
+
   /quests/{id}/archive:
     post:
       operationId: archiveQuest
@@ -1116,6 +1136,26 @@ components:
         total: { type: integer }
         page: { type: integer }
         pageSize: { type: integer }
+
+    QuestRunEntry:
+      type: object
+      required: [sessionId, nickname, score, finishedAt]
+      properties:
+        sessionId: { type: integer }
+        nickname: { type: string }
+        score: { type: integer }
+        timeTakenSeconds: { type: integer }
+        finishedAt: { type: string, format: date-time }
+
+    QuestSessionsStats:
+      type: object
+      required: [totalCompleted, avgScore, recentRuns]
+      properties:
+        totalCompleted: { type: integer }
+        avgScore: { type: number }
+        recentRuns:
+          type: array
+          items: { $ref: "#/components/schemas/QuestRunEntry" }
 
     CreateQuestBody:
       type: object
