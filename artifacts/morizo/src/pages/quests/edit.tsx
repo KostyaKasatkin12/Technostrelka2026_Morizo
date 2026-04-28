@@ -304,6 +304,9 @@ export default function QuestEdit() {
                 onSuccess: () => {
                   toast.success("Точка добавлена");
                   qc.invalidateQueries({ queryKey: getGetQuestQueryKey(id) });
+                  qc.invalidateQueries({
+                    queryKey: getListCheckpointsQueryKey(id),
+                  });
                 },
                 onError: (err: Error) => toast.error(err.message),
               },
@@ -430,7 +433,8 @@ function NewCheckpoint({ onCreate }: { onCreate: (data: CpInput) => void }) {
   );
 }
 
-const CP_NAME_MIN = 20;
+const CP_NAME_MIN = 3;
+const CP_TASK_MIN = 20;
 
 function CheckpointForm({
   initial,
@@ -496,14 +500,8 @@ function CheckpointForm({
             minLength={CP_NAME_MIN}
             className="rounded-none border-2 mt-1"
           />
-          <span
-            className={`text-[11px] font-mono tabular-nums mt-1 block ${
-              name.length < CP_NAME_MIN ? "text-destructive" : "text-muted-foreground"
-            }`}
-          >
-            {name.length < CP_NAME_MIN
-              ? `Нужно ещё ${CP_NAME_MIN - name.length} симв. (${name.length} / ${CP_NAME_MIN})`
-              : `${name.length} симв.`}
+          <span className="text-[11px] font-mono tabular-nums mt-1 block text-muted-foreground">
+            {name.length} симв.
           </span>
         </div>
         <div>
@@ -528,9 +526,19 @@ function CheckpointForm({
           value={task}
           onChange={(e) => setTask(e.target.value)}
           required
+          minLength={CP_TASK_MIN}
           rows={3}
           className="rounded-none border-2 mt-1"
         />
+        <span
+          className={`text-[11px] font-mono tabular-nums mt-1 block ${
+            task.length < CP_TASK_MIN ? "text-destructive" : "text-muted-foreground"
+          }`}
+        >
+          {task.length < CP_TASK_MIN
+            ? `Нужно ещё ${CP_TASK_MIN - task.length} симв. (${task.length} / ${CP_TASK_MIN})`
+            : `${task.length} симв.`}
+        </span>
       </div>
       {taskType === "code_word" ? (
         <div>
