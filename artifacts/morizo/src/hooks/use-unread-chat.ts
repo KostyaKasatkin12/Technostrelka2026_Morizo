@@ -23,6 +23,17 @@ export function useUnreadChat(myUserId: number | null | undefined) {
   const initialisedRef = useRef(false);
   // Notification permission requested this session?
   const permRequestedRef = useRef(false);
+  // Previous myUserId to detect account switches
+  const prevUserIdRef = useRef<number | null | undefined>(myUserId);
+
+  // Reset tracking state when the logged-in user changes (logout / account switch)
+  useEffect(() => {
+    if (prevUserIdRef.current !== myUserId) {
+      seenRef.current = new Map();
+      initialisedRef.current = false;
+      prevUserIdRef.current = myUserId;
+    }
+  }, [myUserId]);
 
   useEffect(() => {
     if (!channels || !myUserId) return;
@@ -87,6 +98,9 @@ export function useUnreadChat(myUserId: number | null | undefined) {
     }
   }, [enabled]);
 
-  const total = channels?.reduce((sum, c) => sum + (c.unread ?? 0), 0) ?? 0;
+  const total =
+    myUserId && channels
+      ? channels.reduce((sum, c) => sum + (c.unread ?? 0), 0)
+      : 0;
   return total;
 }
