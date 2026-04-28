@@ -1,7 +1,7 @@
 import { useListQuests } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
-import { Link } from "wouter";
-import { useState } from "react";
+import { Link, useSearch, useLocation } from "wouter";
+import { useState, useEffect, useRef } from "react";
 import {
   Search,
   MapPin,
@@ -14,6 +14,8 @@ import {
   Bike,
   Mountain,
   Zap,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { QuestCatalogSkeleton } from "@/components/skeleton-cards";
@@ -50,14 +52,52 @@ function deriveBestMode(questId: number, difficulty: number): TravelMode {
 export default function Catalog() {
   const [search, setSearch] = useState("");
   const [travelMode, setTravelMode] = useState<TravelMode | null>(null);
-  const { data, isLoading } = useListQuests({ search });
+
+  const searchString = useSearch();
+  const [, setLocation] = useLocation();
+
+  const currentPage = Math.max(1, parseInt(new URLSearchParams(searchString).get("page") ?? "1", 10) || 1);
+
+  const { data, isLoading } = useListQuests({ search, page: currentPage });
 
   const activeModeInfo = TRAVEL_MODES.find((m) => m.value === travelMode);
 
   const allItems = data?.items ?? [];
+  const total = data?.total ?? 0;
+  const pageSize = data?.pageSize ?? 10;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
   const filteredItems = travelMode
     ? allItems.filter((q) => deriveBestMode(q.id, q.difficulty) === travelMode)
     : allItems;
+
+  function navigatePage(page: number) {
+    const params = new URLSearchParams(searchString);
+    params.set("page", String(page));
+    setLocation(`/quests?${params.toString()}`);
+  }
+
+  const prevSearch = useRef(search);
+  useEffect(() => {
+    if (search !== prevSearch.current) {
+      prevSearch.current = search;
+      if (currentPage !== 1) {
+        const params = new URLSearchParams(searchString);
+        params.set("page", "1");
+        setLocation(`/quests?${params.toString()}`);
+      }
+    }
+  }, [search, currentPage, searchString, setLocation]);
+
+  useEffect(() => {
+    if (!isLoading && totalPages > 0 && currentPage > totalPages) {
+      const params = new URLSearchParams(searchString);
+      params.set("page", String(totalPages));
+      setLocation(`/quests?${params.toString()}`);
+    }
+  }, [isLoading, totalPages, currentPage, searchString, setLocation]);
+
+  const pageNumbers = buildPageNumbers(currentPage, totalPages);
 
   return (
     <div className="container max-w-screen-xl mx-auto py-8 px-4">
@@ -65,6 +105,11 @@ export default function Catalog() {
         <div>
           <h1 className="text-4xl font-black uppercase">Квесты</h1>
           <p className="text-muted-foreground font-mono mt-1 text-sm">Выбери маршрут и начинай игру.</p>
+          {!isLoading && (
+            <p className="text-xs font-mono text-muted-foreground mt-1">
+              Найдено: {total} {pluralQuests(total)}
+            </p>
+          )}
         </div>
 
         <div className="relative w-full md:w-auto">
@@ -212,6 +257,96 @@ export default function Catalog() {
           )}
         </div>
       )}
+
+      {!isLoading && totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-1">
+          <motion.button
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            onClick={() => navigatePage(currentPage - 1)}
+            disabled={currentPage <= 1}
+            className={cn(
+              "h-10 w-10 flex items-center justify-center border-2 font-mono transition-colors",
+              currentPage <= 1
+                ? "border-border text-muted-foreground opacity-40 cursor-not-allowed"
+                : "border-border bg-card hover:border-primary hover:text-primary",
+            )}
+            aria-label="Предыдущая страница"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </motion.button>
+
+          {pageNumbers.map((item, idx) =>
+            item === "…" ? (
+              <span key={`ellipsis-${idx}`} className="h-10 w-10 flex items-center justify-center font-mono text-muted-foreground text-sm">
+                …
+              </span>
+            ) : (
+              <motion.button
+                key={item}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                onClick={() => navigatePage(item as number)}
+                className={cn(
+                  "h-10 w-10 flex items-center justify-center border-2 font-mono text-sm transition-colors",
+                  currentPage === item
+                    ? "border-primary bg-primary text-primary-foreground font-bold"
+                    : "border-border bg-card hover:border-primary hover:text-primary",
+                )}
+                aria-label={`Страница ${item}`}
+                aria-current={currentPage === item ? "page" : undefined}
+              >
+                {item}
+              </motion.button>
+            )
+          )}
+
+          <motion.button
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            onClick={() => navigatePage(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+            className={cn(
+              "h-10 w-10 flex items-center justify-center border-2 font-mono transition-colors",
+              currentPage >= totalPages
+                ? "border-border text-muted-foreground opacity-40 cursor-not-allowed"
+                : "border-border bg-card hover:border-primary hover:text-primary",
+            )}
+            aria-label="Следующая страница"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </motion.button>
+        </div>
+      )}
     </div>
   );
+}
+
+function buildPageNumbers(current: number, total: number): (number | "…")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "…")[] = [];
+  const addPage = (n: number) => {
+    if (!pages.includes(n)) pages.push(n);
+  };
+  addPage(1);
+  if (current > 3) pages.push("…");
+  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) {
+    addPage(i);
+  }
+  if (current < total - 2) pages.push("…");
+  addPage(total);
+  return pages;
+}
+
+function pluralQuests(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "квест";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "квеста";
+  return "квестов";
 }
