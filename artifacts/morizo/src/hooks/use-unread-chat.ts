@@ -49,13 +49,14 @@ export function useUnreadChat(myUserId: number | null | undefined) {
       return;
     }
 
-    // Detect new messages
+    // Detect new messages — only notify for direct/group channels per spec
     const newMessages: Array<{ sender: string; body: string }> = [];
     channels.forEach((c) => {
       const lm = c.lastMessage;
       if (!lm) return;
       const prevId = seenRef.current.get(c.id);
-      if (lm.id !== prevId && lm.userId !== myUserId) {
+      const notifiable = c.kind === "direct" || c.kind === "group";
+      if (lm.id !== prevId && lm.userId !== myUserId && notifiable) {
         const preview = lm.body
           ? lm.body.slice(0, 80)
           : lm.attachment?.kind === "quest_link"
