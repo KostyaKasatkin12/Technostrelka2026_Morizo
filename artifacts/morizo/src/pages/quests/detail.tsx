@@ -257,6 +257,12 @@ export default function QuestDetail() {
               <Clock className="h-3 w-3" />
               {quest.durationMin} мин
             </span>
+            {quest.maxTeamSize != null && (
+              <span className="border border-border px-2 py-0.5 text-xs font-bold uppercase flex items-center gap-1 font-mono">
+                <Users className="h-3 w-3" />
+                до {quest.maxTeamSize} игроков
+              </span>
+            )}
           </div>
 
           <div>

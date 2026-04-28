@@ -16,6 +16,7 @@ import {
   Zap,
   ChevronLeft,
   ChevronRight,
+  Users,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { QuestCatalogSkeleton } from "@/components/skeleton-cards";
@@ -238,6 +239,12 @@ export default function Catalog() {
                           <Clock className="h-4 w-4" />
                           <span>{quest.durationMin} мин</span>
                         </div>
+                        {quest.maxTeamSize != null && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Users className="h-4 w-4" />
+                            <span>до {quest.maxTeamSize} игр.</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </motion.div>
