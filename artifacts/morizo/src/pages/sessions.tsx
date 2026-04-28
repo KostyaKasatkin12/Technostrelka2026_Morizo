@@ -14,6 +14,8 @@ import {
   Clock,
   Navigation2,
   Trash2,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,6 +58,13 @@ export default function Sessions() {
   const queryClient = useQueryClient();
   const { mutate: deleteSession } = useDeleteSession();
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+
+  function formatElapsed(secs: number): string {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return m > 0 ? `${m} мин ${s} с` : `${s} с`;
+  }
 
   useEffect(() => {
     if (!meLoading && !me?.user) setLocation("/login");
@@ -188,6 +197,92 @@ export default function Sessions() {
                   </span>
                 )}
               </div>
+
+              {s.status === "completed" && s.scoreBreakdown && (
+                <>
+                  <button
+                    className="flex items-center gap-1 text-xs font-bold uppercase text-primary hover:underline"
+                    onClick={() =>
+                      setExpandedId(expandedId === s.id ? null : s.id)
+                    }
+                  >
+                    {expandedId === s.id ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                    Детализация очков
+                  </button>
+
+                  {expandedId === s.id && (
+                    <div className="border border-border bg-muted/30 p-3 space-y-1.5 font-mono text-xs">
+                      {[
+                        {
+                          label: "Очки за точки",
+                          value: `+${s.scoreBreakdown.checkpointPoints}`,
+                        },
+                        {
+                          label: "Бонус завершения",
+                          value: `+${s.scoreBreakdown.completionBonus}`,
+                        },
+                        {
+                          label: "Бонус скорости",
+                          value: `+${s.scoreBreakdown.speedBonus}`,
+                          sub: `(${formatElapsed(s.scoreBreakdown.elapsedSeconds)})`,
+                        },
+                      ].map((row) => (
+                        <div key={row.label} className="flex justify-between">
+                          <span className="text-muted-foreground">
+                            {row.label}
+                            {row.sub && (
+                              <span className="text-muted-foreground/60 ml-1.5">
+                                {row.sub}
+                              </span>
+                            )}
+                          </span>
+                          <span className="font-black">{row.value}</span>
+                        </div>
+                      ))}
+
+                      <div className="border-t border-border pt-1.5 flex justify-between text-muted-foreground">
+                        <span>Промежуточная сумма</span>
+                        <span>{s.scoreBreakdown.subtotal}</span>
+                      </div>
+
+                      {[
+                        {
+                          label: "Множитель сложности",
+                          value: `×${s.scoreBreakdown.difficultyMultiplier}`,
+                        },
+                        {
+                          label: "Множитель передвижения",
+                          value: `×${s.scoreBreakdown.travelMultiplier}`,
+                          sub: s.travelMode
+                            ? `(${TRAVEL_MODE_LABELS[s.travelMode] ?? s.travelMode})`
+                            : undefined,
+                        },
+                      ].map((row) => (
+                        <div key={row.label} className="flex justify-between">
+                          <span className="text-muted-foreground">
+                            {row.label}
+                            {row.sub && (
+                              <span className="text-muted-foreground/60 ml-1.5">
+                                {row.sub}
+                              </span>
+                            )}
+                          </span>
+                          <span className="font-black">{row.value}</span>
+                        </div>
+                      ))}
+
+                      <div className="border-t border-border pt-1.5 flex justify-between font-black">
+                        <span>Итого</span>
+                        <span className="text-primary">{s.score}</span>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
 
               {s.status === "in_progress" ? (
                 <Link href={`/play/${s.id}`}>
