@@ -1302,6 +1302,18 @@ components:
         codeAnswer: { type: string }
         choiceIndex: { type: integer }
 
+    ScoreBreakdown:
+      type: object
+      required: [checkpointPoints, completionBonus, speedBonus, elapsedSeconds, difficultyMultiplier, travelMultiplier, subtotal]
+      properties:
+        checkpointPoints: { type: integer }
+        completionBonus: { type: integer }
+        speedBonus: { type: integer }
+        elapsedSeconds: { type: number }
+        difficultyMultiplier: { type: number }
+        travelMultiplier: { type: number }
+        subtotal: { type: integer }
+
     AnswerResult:
       type: object
       required: [correct, completed, currentIndex, score]
@@ -1311,6 +1323,7 @@ components:
         currentIndex: { type: integer }
         score: { type: integer }
         message: { type: string }
+        scoreBreakdown: { $ref: "#/components/schemas/ScoreBreakdown" }
 
     # ---------- LEADERBOARD ----------
     LeaderboardEntry:

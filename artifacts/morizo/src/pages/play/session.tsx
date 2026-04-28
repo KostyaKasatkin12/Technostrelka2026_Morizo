@@ -27,6 +27,15 @@ export default function PlaySession() {
   const [code, setCode] = useState("");
   const [choice, setChoice] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [completionBreakdown, setCompletionBreakdown] = useState<{
+    checkpointPoints: number;
+    completionBonus: number;
+    speedBonus: number;
+    elapsedSeconds: number;
+    difficultyMultiplier: number;
+    travelMultiplier: number;
+    subtotal: number;
+  } | null>(null);
 
   if (isLoading || !data) {
     return (
@@ -57,21 +66,74 @@ export default function PlaySession() {
   };
 
   if (session.status === "completed") {
+    const bd = completionBreakdown;
+    const formatElapsed = (secs: number) => {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return m > 0 ? `${m} мин ${s} сек` : `${s} сек`;
+    };
+
     return (
       <div className="container max-w-2xl mx-auto py-16 px-4 text-center space-y-6">
         <Trophy className="h-24 w-24 text-primary mx-auto" />
         <h1 className="text-5xl font-black uppercase">Квест пройден!</h1>
         <p className="text-xl text-muted-foreground">
-          Очков набрано:{" "}
-          <span className="text-primary font-mono font-black">
+          Итоговый счёт:{" "}
+          <span className="text-primary font-mono font-black text-2xl">
             {session.score}
           </span>
         </p>
-        {session.travelMode && (
-          <p className="text-sm font-mono text-muted-foreground">
-            Способ передвижения: {TRAVEL_MODE_LABEL[session.travelMode] ?? session.travelMode}
-          </p>
+
+        {bd && (
+          <div className="border-2 border-primary bg-card text-left p-5 space-y-3">
+            <h2 className="text-xs font-black uppercase text-primary tracking-widest mb-3">
+              Детализация очков
+            </h2>
+            <div className="space-y-2 font-mono text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Очки за точки</span>
+                <span className="font-black">+{bd.checkpointPoints}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Бонус завершения</span>
+                <span className="font-black">+{bd.completionBonus}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">
+                  Бонус скорости
+                  <span className="text-xs text-muted-foreground/70 ml-2">
+                    ({formatElapsed(bd.elapsedSeconds)})
+                  </span>
+                </span>
+                <span className="font-black">+{bd.speedBonus}</span>
+              </div>
+              <div className="border-t border-border pt-2 flex justify-between text-muted-foreground">
+                <span>Промежуточная сумма</span>
+                <span>{bd.subtotal}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Множитель сложности</span>
+                <span className="font-black">×{bd.difficultyMultiplier}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">
+                  Множитель передвижения
+                  {session.travelMode && (
+                    <span className="text-xs text-muted-foreground/70 ml-2">
+                      ({TRAVEL_MODE_LABEL[session.travelMode]?.split(" ")[0] ?? session.travelMode})
+                    </span>
+                  )}
+                </span>
+                <span className="font-black">×{bd.travelMultiplier}</span>
+              </div>
+              <div className="border-t-2 border-primary pt-2 flex justify-between text-primary text-base">
+                <span className="font-black uppercase">Итого</span>
+                <span className="font-black">{session.score}</span>
+              </div>
+            </div>
+          </div>
         )}
+
         <div className="flex flex-wrap gap-3 justify-center">
           <Link href="/quests">
             <Button className="rounded-none h-12">К каталогу</Button>
@@ -123,6 +185,9 @@ export default function PlaySession() {
             setCode("");
             setChoice(null);
             setShowHint(false);
+            if (res.completed && res.scoreBreakdown) {
+              setCompletionBreakdown(res.scoreBreakdown);
+            }
           } else {
             toast.error(res.message ?? "Не верно, попробуй ещё раз");
           }

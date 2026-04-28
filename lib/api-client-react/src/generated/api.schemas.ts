@@ -533,12 +533,23 @@ export interface SubmitAnswerBody {
   choiceIndex?: number;
 }
 
+export interface ScoreBreakdown {
+  checkpointPoints: number;
+  completionBonus: number;
+  speedBonus: number;
+  elapsedSeconds: number;
+  difficultyMultiplier: number;
+  travelMultiplier: number;
+  subtotal: number;
+}
+
 export interface AnswerResult {
   correct: boolean;
   completed: boolean;
   currentIndex: number;
   score: number;
   message?: string;
+  scoreBreakdown?: ScoreBreakdown;
 }
 
 export interface LeaderboardEntry {

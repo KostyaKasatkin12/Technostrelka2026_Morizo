@@ -402,6 +402,15 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
   let nextScore = s.score;
   let completed = false;
   let message: string | undefined;
+  let scoreBreakdown: {
+    checkpointPoints: number;
+    completionBonus: number;
+    speedBonus: number;
+    elapsedSeconds: number;
+    difficultyMultiplier: number;
+    travelMultiplier: number;
+    subtotal: number;
+  } | undefined;
 
   if (correct) {
     nextIndex = s.currentIndex + 1;
@@ -419,13 +428,13 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
         .limit(1);
 
       const completionBonus = 200;
+      const elapsedSeconds = (finishedAt.getTime() - s.startedAt.getTime()) / 1000;
       const spdBonus = speedBonus(s.startedAt, finishedAt, quest?.durationMin ?? 0);
       const diffMult = difficultyMultiplier(quest?.difficulty ?? 1);
       const travelMult = TRAVEL_MULTIPLIERS[s.travelMode] ?? 1.0;
+      const subtotal = nextScore + completionBonus + spdBonus;
 
-      const totalScore = Math.round(
-        (nextScore + completionBonus + spdBonus) * diffMult * travelMult,
-      );
+      const totalScore = Math.round(subtotal * diffMult * travelMult);
 
       await db
         .update(playSessionsTable)
@@ -510,7 +519,17 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
       }
 
       message = "Квест пройден! Новые точки на карте уже ждут.";
+      const accumulatedCheckpointPoints = nextScore;
       nextScore = totalScore;
+      scoreBreakdown = {
+        checkpointPoints: accumulatedCheckpointPoints,
+        completionBonus,
+        speedBonus: spdBonus,
+        elapsedSeconds: Math.round(elapsedSeconds),
+        difficultyMultiplier: Math.round(diffMult * 100) / 100,
+        travelMultiplier: travelMult,
+        subtotal,
+      };
     } else {
       const newStatus = s.status === "started" ? "in_progress" : "in_progress";
       await db
@@ -529,6 +548,7 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
     currentIndex: nextIndex,
     score: nextScore,
     message,
+    scoreBreakdown,
   });
 });
 

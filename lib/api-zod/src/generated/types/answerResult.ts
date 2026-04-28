@@ -5,6 +5,7 @@
  * MORIZO API — городские квесты
  * OpenAPI spec version: 0.1.0
  */
+import type { ScoreBreakdown } from "./scoreBreakdown";
 
 export interface AnswerResult {
   correct: boolean;
@@ -12,4 +13,5 @@ export interface AnswerResult {
   currentIndex: number;
   score: number;
   message?: string;
+  scoreBreakdown?: ScoreBreakdown;
 }

@@ -787,6 +787,17 @@ export const SubmitAnswerResponse = zod.object({
   currentIndex: zod.number(),
   score: zod.number(),
   message: zod.string().optional(),
+  scoreBreakdown: zod
+    .object({
+      checkpointPoints: zod.number(),
+      completionBonus: zod.number(),
+      speedBonus: zod.number(),
+      elapsedSeconds: zod.number(),
+      difficultyMultiplier: zod.number(),
+      travelMultiplier: zod.number(),
+      subtotal: zod.number(),
+    })
+    .optional(),
 });
 
 export const AbandonSessionParams = zod.object({

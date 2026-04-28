@@ -60,6 +60,7 @@ export * from "./questStatus";
 export * from "./registerBody";
 export * from "./registerBodyAgeGroup";
 export * from "./rejectQuestBody";
+export * from "./scoreBreakdown";
 export * from "./searchChatUsersParams";
 export * from "./sendMessageBody";
 export * from "./session";
