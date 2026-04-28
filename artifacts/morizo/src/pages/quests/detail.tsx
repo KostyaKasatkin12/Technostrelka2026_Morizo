@@ -485,7 +485,7 @@ export default function QuestDetail() {
                     Пожаловаться
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-none border-2">
+                <DialogContent className="rounded-none border-2" open={reportOpen}>
                   <DialogHeader>
                     <DialogTitle className="font-black uppercase">
                       Жалоба на квест

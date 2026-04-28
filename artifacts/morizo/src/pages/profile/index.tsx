@@ -9,7 +9,7 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ProfileSkeleton } from "@/components/skeleton-cards";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -61,6 +61,8 @@ import { ImageUpload } from "@/components/image-upload";
 import { CityAutocomplete } from "@/components/city-autocomplete";
 import { InlineLoader } from "@/components/loading-screen";
 import { ShoppingBag, Newspaper } from "lucide-react";
+import { Reveal } from "@/components/reveal";
+import { CountUp } from "@/components/count-up";
 import { ProfileWall } from "@/components/profile-wall";
 
 // Lazy-load heavy 3D human bundle
@@ -152,12 +154,7 @@ export default function Profile() {
   }, [me?.user?.id]);
 
   if (isLoading) {
-    return (
-      <div className="container max-w-5xl mx-auto py-8 px-4">
-        <Skeleton className="h-48 w-full mb-6" />
-        <Skeleton className="h-32 w-full" />
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (!me?.user) {
@@ -325,7 +322,7 @@ export default function Profile() {
                       Редактировать
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="rounded-none border-2 max-w-lg">
+                  <DialogContent className="rounded-none border-2 max-w-lg" open={editOpen}>
                     <DialogHeader>
                       <DialogTitle className="font-black uppercase">
                         Профиль
@@ -470,19 +467,21 @@ export default function Profile() {
               color: "text-chart-5",
             },
           ].map((s, i) => (
-            <motion.div
-              key={s.label}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="border-2 border-border bg-card p-5 hover-lift"
-            >
-              <s.icon className={`h-7 w-7 mb-3 ${s.color}`} />
-              <div className="text-3xl font-black">{s.value}</div>
-              <div className="text-xs font-bold uppercase text-muted-foreground font-mono mt-1">
-                {s.label}
-              </div>
-            </motion.div>
+            <Reveal key={s.label} delay={i * 0.07}>
+              <motion.div
+                whileHover={{ y: -3, boxShadow: "4px 4px 0px 0px hsl(var(--border))" }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                className="border-2 border-border bg-card p-5 cursor-default"
+              >
+                <s.icon className={`h-7 w-7 mb-3 ${s.color}`} />
+                <div className="text-3xl font-black">
+                  <CountUp value={s.value} />
+                </div>
+                <div className="text-xs font-bold uppercase text-muted-foreground font-mono mt-1">
+                  {s.label}
+                </div>
+              </motion.div>
+            </Reveal>
           ))}
         </div>
 

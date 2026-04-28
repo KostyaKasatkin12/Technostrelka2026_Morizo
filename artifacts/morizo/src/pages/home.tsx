@@ -25,6 +25,8 @@ import { Suspense, lazy } from "react";
 import { THEMES } from "@/lib/themes";
 import { useTheme } from "@/components/theme-provider";
 import { UserAvatar } from "@/components/avatar";
+import { CountUp } from "@/components/count-up";
+import { Reveal } from "@/components/reveal";
 
 // Lazy-load the 3D scene so first paint stays fast
 const Hero3D = lazy(() =>
@@ -208,7 +210,9 @@ export default function Home() {
                     key={s.label}
                     className="border-2 border-border bg-card/80 backdrop-blur p-4"
                   >
-                    <div className="text-3xl font-black text-primary">{s.value}</div>
+                    <div className="text-3xl font-black text-primary">
+                      <CountUp value={s.value ?? 0} />
+                    </div>
                     <div className="text-[10px] font-bold uppercase font-mono text-muted-foreground">
                       {s.label}
                     </div>
@@ -325,12 +329,14 @@ export default function Home() {
                   key={q.id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -4, boxShadow: "0 12px 32px -8px hsl(var(--primary)/0.25)" }}
+                  whileTap={{ scale: 0.98 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: i * 0.05, type: "spring", stiffness: 280, damping: 24 }}
                 >
                   <Link
                     href={`/quests/${q.id}`}
-                    className="block border-2 border-border bg-card hover-lift group overflow-hidden"
+                    className="block border-2 border-border bg-card group overflow-hidden hover:border-primary transition-colors"
                   >
                     <div
                       className="relative h-44 bg-cover bg-center bg-muted"

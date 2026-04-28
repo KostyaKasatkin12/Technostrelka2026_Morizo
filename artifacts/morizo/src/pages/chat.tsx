@@ -168,7 +168,7 @@ function NewChannelDialog({
           <Plus className="h-4 w-4" /> Новый
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-none border-2 max-w-md">
+      <DialogContent className="rounded-none border-2 max-w-md" open={open}>
         <DialogHeader>
           <DialogTitle className="font-black uppercase">Новый чат</DialogTitle>
         </DialogHeader>
@@ -350,7 +350,7 @@ function ShareDialog({
           <LinkIcon className="h-4 w-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-none border-2 max-w-md">
+      <DialogContent className="rounded-none border-2 max-w-md" open={open}>
         <DialogHeader>
           <DialogTitle className="font-black uppercase">Поделиться</DialogTitle>
         </DialogHeader>

@@ -137,7 +137,7 @@ export function CropModal({
 
   return (
     <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-      <DialogContent className="rounded-none border-2 max-w-sm p-6">
+      <DialogContent className="rounded-none border-2 max-w-sm p-6" open={open}>
         <DialogHeader>
           <DialogTitle className="font-black uppercase">Кадрирование</DialogTitle>
         </DialogHeader>

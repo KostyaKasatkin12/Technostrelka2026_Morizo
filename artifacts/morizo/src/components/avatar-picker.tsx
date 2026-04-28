@@ -60,7 +60,7 @@ export function AvatarPicker({ slots, active, onChange, trigger }: Props) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl rounded-none border-2">
+      <DialogContent className="max-w-2xl rounded-none border-2" open={open}>
         <DialogHeader>
           <DialogTitle className="font-black uppercase">Аватары — 3 слота</DialogTitle>
         </DialogHeader>
