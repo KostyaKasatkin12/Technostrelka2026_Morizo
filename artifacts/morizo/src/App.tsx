@@ -15,6 +15,8 @@ import QuestDetail from "@/pages/quests/detail";
 import QuestNew from "@/pages/quests/new";
 import QuestEdit from "@/pages/quests/edit";
 import PlaySession from "@/pages/play/session";
+import Lobby from "@/pages/play/lobby";
+import Shop from "@/pages/shop";
 import Profile from "@/pages/profile";
 import PublicProfile from "@/pages/profile/public";
 import MyQuests from "@/pages/me/quests";
@@ -102,7 +104,9 @@ function Router() {
         <Route path="/quests/new" component={QuestNew} />
         <Route path="/quests/:id" component={QuestDetail} />
         <Route path="/quests/:id/edit" component={QuestEdit} />
+        <Route path="/play/lobby/:code" component={Lobby} />
         <Route path="/play/:sessionId" component={PlaySession} />
+        <Route path="/shop" component={Shop} />
         <Route path="/profile" component={Profile} />
         <Route path="/u/:userId" component={PublicProfile} />
         <Route path="/me/quests" component={MyQuests} />

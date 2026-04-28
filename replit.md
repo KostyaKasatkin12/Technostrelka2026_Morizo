@@ -33,6 +33,18 @@ MORIZO — Russian-language full-stack web app for urban quests aimed at teens 1
 - **UI** (`artifacts/morizo/src/pages/chat.tsx`): channel list + chat view with quest/team attachment cards, dialogs to create direct / team / quest channels and to share quest links into existing chats. Routes `/chat` and `/chat/:id`. `MessageSquare` nav item added in `Layout` and `BottomNav` (replaced Profile in bottom nav).
 - **Demo seed**: even on a non-empty DB the seed top-ups three demo channels (quest gathering, team chat, direct DM) so the UI has content out of the box.
 
+## v3.1 features (April 2026)
+
+- **Yandex Maps** заменили Leaflet на главной (`home-map.tsx`), карточке квеста (`quest-map.tsx`) и в пикере координат редактора (`picker-map.tsx`). Лоадер `lib/yandex-maps.ts` подкладывает API-ключ из `VITE_YANDEX_MAPS_API_KEY` и кеширует промис.
+- **Города из Геокодера** — `components/city-autocomplete.tsx` подключён в редактирование профиля; использует `ymaps.suggest` с дебаунсом 250 мс и аккуратно дегрейдит при недоступности скрипта.
+- **Загрузка картинок** — `POST /api/uploads/image` (multer, 5 МБ, jpg/png/webp) пишет в локальную папку и возвращает URL; компонент `image-upload.tsx` используется для аватарки и обложки профиля. Поля `usersTable.customAvatarUrl` / `customBannerUrl` хранят результат и подменяют дефолтные DiceBear/баннер.
+- **3D-человечек + магазин** — `components/avatar-human.tsx` (голова, торс, руки, ноги, шапка/очки/куртка как conditional меши). Магазин `pages/shop.tsx` (вкладки по слотам, покупка/надевание), API `/api/shop/items|me|buy|equip` и каталог из 17 SHOP_ITEMS. Очки списываются с `users.points`, инвентарь в `purchasedItems` jsonb, надетые предметы — `equippedItems`.
+- **Синхронизированный командный старт** — `playSessionsTable.scheduledStartAt + lobbyCode`. `POST /api/sessions/lobby` создаёт «якорную» сессию с таймером и автоматически постит quest_link в чат команды + рассылает уведомления; `POST /api/sessions/lobby/:code/join` поднимает участникам собственные сессии под тем же кодом. Страница `pages/play/lobby.tsx` показывает обратный отсчёт, копирование инвайта, Web Share, live-таблицу (poll каждые 3 с).
+- **Жалобы и обращения** — таблица `reportsTable`, API `POST /api/reports`, модераторские `GET /api/admin/reports` и `POST /api/admin/reports/:id/resolve`. Кнопка «Пожаловаться» на странице квеста, очередь жалоб с фильтрами в `/admin`.
+- **Поделиться квестом** — Web Share API + копирование ссылки в буфер на странице квеста и в лобби.
+- **Уведомления** — таблица `notificationsTable` + хелпер `pushNotification` (используется при создании лобби и при принятии жалобы).
+- **Тосты ошибок** — все формы (логин, регистрация, создание/редактирование квеста, ответ в сессии, модерация, команды, магазин, лобби) явно показывают `toast.error` с русским сообщением.
+
 ## v3 features (April 2026)
 
 - **3D scenes via three.js** — `Hero3D` (city + orb on home page), `Avatar3DEditor`/`Avatar3DView` (profile). Wrapped with `ThreeErrorBoundary` and `isWebGLSupported` so headless/sandboxed envs gracefully fall back to a CSS-only animated scene.

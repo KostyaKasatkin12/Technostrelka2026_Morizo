@@ -23,8 +23,11 @@ import {
   PieChart as PieChartIcon,
   MapPin,
   ArrowRight,
+  Flag,
+  Check,
+  X as XIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -581,6 +584,9 @@ export default function AdminPanel() {
         )}
       </motion.div>
 
+      {/* Reports queue */}
+      <ReportsPanel />
+
       {/* Quick links */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 mb-12">
         {[
@@ -622,5 +628,204 @@ export default function AdminPanel() {
         ))}
       </div>
     </div>
+  );
+}
+
+type AdminReport = {
+  report: {
+    id: number;
+    questId: number | null;
+    checkpointId: number | null;
+    reporterId: number;
+    reason: string;
+    details: string | null;
+    status: string;
+    createdAt: string;
+  };
+  quest: { id: number; title: string } | null;
+  checkpoint: { id: number; title: string } | null;
+  reporter: { id: number; nickname: string } | null;
+};
+
+function ReportsPanel() {
+  const [reports, setReports] = useState<AdminReport[] | null>(null);
+  const [filter, setFilter] = useState<"open" | "all" | "resolved" | "dismissed">("open");
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/reports?status=${filter}`, {
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message ?? "Не удалось загрузить жалобы");
+      setReports(data.reports ?? []);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Ошибка");
+      setReports([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
+
+  async function resolve(id: number, status: "resolved" | "dismissed") {
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/reports/${id}/resolve`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message ?? "Не удалось обновить");
+      toast.success(status === "resolved" ? "Жалоба закрыта" : "Жалоба отклонена");
+      void load();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+      className="border-2 border-border bg-card mt-6"
+    >
+      <div className="px-5 py-4 border-b-2 border-border flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <Flag className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-black uppercase">Жалобы и обращения</h2>
+          {reports && (
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border border-border px-2 py-0.5">
+              {reports.length}
+            </span>
+          )}
+        </div>
+        <div className="flex gap-1">
+          {(
+            [
+              ["open", "Открытые"],
+              ["resolved", "Закрытые"],
+              ["dismissed", "Отклонённые"],
+              ["all", "Все"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setFilter(key)}
+              className={`px-3 py-1.5 text-xs font-mono uppercase border-2 ${
+                filter === key
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border hover:border-primary"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="p-5">
+        {loading && !reports ? (
+          <div className="space-y-2">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        ) : reports && reports.length > 0 ? (
+          <div className="space-y-3">
+            {reports.map((r) => (
+              <div
+                key={r.report.id}
+                className="border-2 border-border p-4 flex flex-col md:flex-row md:items-start gap-3"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <span
+                      className={`text-[10px] font-mono uppercase px-2 py-0.5 border ${
+                        r.report.status === "open"
+                          ? "border-primary text-primary"
+                          : r.report.status === "resolved"
+                            ? "border-secondary text-secondary"
+                            : "border-muted-foreground text-muted-foreground"
+                      }`}
+                    >
+                      {r.report.status}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase text-muted-foreground">
+                      #{r.report.id} · {new Date(r.report.createdAt).toLocaleString("ru-RU")}
+                    </span>
+                  </div>
+                  <div className="font-bold text-sm mb-1">
+                    {r.quest ? (
+                      <Link
+                        href={`/quests/${r.quest.id}`}
+                        className="hover:text-primary underline-offset-4 hover:underline"
+                      >
+                        {r.quest.title}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground">Квест удалён</span>
+                    )}
+                    {r.checkpoint && (
+                      <span className="text-muted-foreground font-mono text-xs ml-2">
+                        · точка «{r.checkpoint.title}»
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs font-mono text-muted-foreground mb-1">
+                    Причина: <span className="text-foreground">{r.report.reason}</span>
+                  </div>
+                  {r.report.details && (
+                    <p className="text-sm whitespace-pre-wrap break-words">
+                      {r.report.details}
+                    </p>
+                  )}
+                  <div className="text-[10px] font-mono uppercase text-muted-foreground mt-2">
+                    От: {r.reporter?.nickname ?? "—"}
+                  </div>
+                </div>
+                {r.report.status === "open" && (
+                  <div className="flex md:flex-col gap-2 md:w-32 flex-shrink-0">
+                    <Button
+                      size="sm"
+                      onClick={() => resolve(r.report.id, "resolved")}
+                      disabled={busyId === r.report.id}
+                      className="rounded-none font-bold uppercase flex-1"
+                    >
+                      <Check className="h-4 w-4 mr-1" />
+                      Решено
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => resolve(r.report.id, "dismissed")}
+                      disabled={busyId === r.report.id}
+                      className="rounded-none font-bold uppercase flex-1"
+                    >
+                      <XIcon className="h-4 w-4 mr-1" />
+                      Откл.
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-8 text-center text-sm font-mono text-muted-foreground">
+            Нет жалоб в этой категории.
+          </div>
+        )}
+      </div>
+    </motion.div>
   );
 }

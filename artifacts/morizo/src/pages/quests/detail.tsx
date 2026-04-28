@@ -22,8 +22,22 @@ import {
   Users,
   User as UserIcon,
   Play,
+  Share2,
+  Flag,
+  Timer,
 } from "lucide-react";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { QuestMap } from "@/components/quest-map";
 import { QuestStatusBadge } from "@/components/quest-status-badge";
@@ -50,6 +64,11 @@ export default function QuestDetail() {
 
   const [mode, setMode] = useState<"solo" | "team">("solo");
   const [teamId, setTeamId] = useState<string>("");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [lobbyMinutes, setLobbyMinutes] = useState("5");
+  const [lobbyBusy, setLobbyBusy] = useState(false);
 
   if (isLoading || !data) {
     return (
@@ -97,6 +116,83 @@ export default function QuestDetail() {
         onError: (err: Error) => toast.error(err.message),
       },
     );
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/quests/${quest.id}`;
+    const text = `${quest.title} — городской квест в MORIZO`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: quest.title, text, url });
+        return;
+      } catch {
+        /* user cancelled */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Ссылка скопирована");
+    } catch {
+      toast.error("Не удалось скопировать ссылку");
+    }
+  };
+
+  const handleReport = async () => {
+    if (reportReason.trim().length < 5) {
+      toast.error("Опишите проблему — минимум 5 символов");
+      return;
+    }
+    setReportBusy(true);
+    try {
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ questId: quest.id, reason: reportReason.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.message ?? "Не удалось отправить жалобу");
+      toast.success("Жалоба отправлена. Модераторы её рассмотрят.");
+      setReportOpen(false);
+      setReportReason("");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setReportBusy(false);
+    }
+  };
+
+  const handleCreateLobby = async () => {
+    if (!teamId) {
+      toast.error("Выберите команду");
+      return;
+    }
+    const minutes = Number(lobbyMinutes);
+    if (!Number.isFinite(minutes) || minutes < 1) {
+      toast.error("Время старта должно быть от 1 минуты");
+      return;
+    }
+    setLobbyBusy(true);
+    try {
+      const res = await fetch("/api/sessions/lobby", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          questId: quest.id,
+          teamId: Number(teamId),
+          startInMinutes: minutes,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.message ?? "Не удалось создать лобби");
+      toast.success(`Лобби создано · код ${json.lobbyCode}`);
+      setLocation(`/play/lobby/${json.lobbyCode}`);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setLobbyBusy(false);
+    }
   };
 
   const handleArchive = () => {
@@ -250,23 +346,56 @@ export default function QuestDetail() {
                 </div>
 
                 {mode === "team" && (
-                  <Select value={teamId} onValueChange={setTeamId}>
-                    <SelectTrigger className="rounded-none border-2">
-                      <SelectValue placeholder="Выбери команду" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(myTeams ?? []).map((t) => (
-                        <SelectItem key={t.id} value={String(t.id)}>
-                          {t.name}
-                        </SelectItem>
-                      ))}
-                      {(myTeams?.length ?? 0) === 0 && (
-                        <div className="p-2 text-sm text-muted-foreground">
-                          Нет команд. Создай или вступи на странице «Команды».
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <>
+                    <Select value={teamId} onValueChange={setTeamId}>
+                      <SelectTrigger className="rounded-none border-2">
+                        <SelectValue placeholder="Выбери команду" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(myTeams ?? []).map((t) => (
+                          <SelectItem key={t.id} value={String(t.id)}>
+                            {t.name}
+                          </SelectItem>
+                        ))}
+                        {(myTeams?.length ?? 0) === 0 && (
+                          <div className="p-2 text-sm text-muted-foreground">
+                            Нет команд. Создай или вступи на странице «Команды».
+                          </div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <div className="border-2 border-border bg-muted/30 p-3 space-y-2">
+                      <Label className="text-[11px] font-bold uppercase font-mono flex items-center gap-1">
+                        <Timer className="h-3 w-3 text-primary" />
+                        Старт через (мин)
+                      </Label>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={1440}
+                        value={lobbyMinutes}
+                        onChange={(e) => setLobbyMinutes(e.target.value)}
+                        className="rounded-none border-2 h-9"
+                      />
+                      <Button
+                        onClick={handleCreateLobby}
+                        disabled={lobbyBusy || !teamId}
+                        variant="outline"
+                        className="w-full rounded-none border-2 font-bold uppercase"
+                      >
+                        {lobbyBusy ? (
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : (
+                          <Users className="h-4 w-4 mr-2" />
+                        )}
+                        Создать лобби с таймером
+                      </Button>
+                      <p className="text-[10px] font-mono text-muted-foreground leading-tight">
+                        Все участники команды получат уведомление и стартуют
+                        одновременно.
+                      </p>
+                    </div>
+                  </>
                 )}
 
                 <Button
@@ -281,13 +410,85 @@ export default function QuestDetail() {
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      <Play className="h-5 w-5 mr-2" /> Начать прохождение
+                      <Play className="h-5 w-5 mr-2" />
+                      {mode === "team" ? "Начать одиночно" : "Начать прохождение"}
                     </>
                   )}
                 </Button>
               </div>
             </div>
           )}
+
+          {/* Share + Report */}
+          <div className="border-2 border-border bg-card p-5 space-y-2">
+            <h3 className="text-sm font-black uppercase text-muted-foreground mb-1">
+              Действия
+            </h3>
+            <Button
+              onClick={handleShare}
+              variant="outline"
+              className="w-full rounded-none border-2 font-bold uppercase"
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Поделиться квестом
+            </Button>
+            {me?.user && !isOwner && (
+              <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full rounded-none border-2 font-bold uppercase text-destructive hover:text-destructive"
+                  >
+                    <Flag className="h-4 w-4 mr-2" />
+                    Пожаловаться
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-none border-2">
+                  <DialogHeader>
+                    <DialogTitle className="font-black uppercase">
+                      Жалоба на квест
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-3 mt-2">
+                    <Label className="text-xs font-bold uppercase font-mono">
+                      Что не так?
+                    </Label>
+                    <Textarea
+                      value={reportReason}
+                      onChange={(e) =>
+                        setReportReason(e.target.value.slice(0, 2000))
+                      }
+                      rows={5}
+                      placeholder="Опишите проблему: опасный маршрут, ошибка в задании, оскорбительный контент…"
+                      className="rounded-none border-2"
+                    />
+                    <div className="text-[10px] font-mono text-muted-foreground">
+                      {reportReason.length}/2000
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      className="rounded-none"
+                      onClick={() => setReportOpen(false)}
+                    >
+                      Отмена
+                    </Button>
+                    <Button
+                      className="rounded-none font-black uppercase"
+                      onClick={handleReport}
+                      disabled={reportBusy}
+                    >
+                      {reportBusy && (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      )}
+                      Отправить
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
 
           {!me?.user && quest.status === "published" && (
             <div className="border-2 border-border bg-card p-5">

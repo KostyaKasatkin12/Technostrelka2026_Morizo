@@ -57,17 +57,29 @@ import {
   CartesianGrid,
 } from "recharts";
 import { toast } from "sonner";
-import { loadAvatar3D, saveAvatar3D } from "@/lib/avatar-3d-store";
-import type { Avatar3DConfig } from "@/components/avatar-3d";
+import { ImageUpload } from "@/components/image-upload";
+import { CityAutocomplete } from "@/components/city-autocomplete";
 import { InlineLoader } from "@/components/loading-screen";
+import { ShoppingBag } from "lucide-react";
 
-// Lazy-load heavy 3D bundle
-const Avatar3DEditor = lazy(() =>
-  import("@/components/avatar-3d").then((m) => ({ default: m.Avatar3DEditor })),
+// Lazy-load heavy 3D human bundle
+const AvatarHuman = lazy(() =>
+  import("@/components/avatar-human").then((m) => ({ default: m.AvatarHuman })),
 );
-const Avatar3DView = lazy(() =>
-  import("@/components/avatar-3d").then((m) => ({ default: m.Avatar3DView })),
-);
+
+type ShopMe = {
+  points: number;
+  equipped: Record<string, string | undefined>;
+  purchased: string[];
+  items: Array<{
+    id: string;
+    slot: "hat" | "shirt" | "pants" | "glasses" | "jacket";
+    name: string;
+    price: number;
+    color?: string;
+    description: string;
+  }>;
+};
 
 const BANNER_PRESETS = [
   "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1600",
@@ -105,22 +117,38 @@ export default function Profile() {
   const [bio, setBio] = useState("");
   const [city, setCity] = useState("");
   const [bannerUrl, setBannerUrl] = useState("");
-  const [avatar3d, setAvatar3d] = useState<Avatar3DConfig | null>(null);
+  const [customAvatarUrl, setCustomAvatarUrl] = useState<string | null>(null);
+  const [customBannerUrl, setCustomBannerUrl] = useState<string | null>(null);
+  const [shopMe, setShopMe] = useState<ShopMe | null>(null);
 
   useEffect(() => {
     if (me?.user) {
       setBio(me.user.bio ?? "");
       setCity(me.user.city ?? "");
       setBannerUrl(me.user.bannerUrl ?? "");
-      setAvatar3d(loadAvatar3D(me.user.id));
+      setCustomAvatarUrl((me.user as any).customAvatarUrl ?? null);
+      setCustomBannerUrl((me.user as any).customBannerUrl ?? null);
     }
   }, [me?.user]);
 
-  const userId = me?.user?.id;
-  const display3d = useMemo(
-    () => (userId !== undefined ? avatar3d ?? loadAvatar3D(userId) : null),
-    [avatar3d, userId],
-  );
+  // Fetch shop state for the 3D human + equipped items
+  useEffect(() => {
+    if (!me?.user) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/shop/me", { credentials: "include" });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.message ?? "Не удалось");
+        if (!cancelled) setShopMe(json);
+      } catch {
+        /* silent */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [me?.user?.id]);
 
   if (isLoading) {
     return (
@@ -150,18 +178,28 @@ export default function Profile() {
       ? 0
       : Math.round(((xp - xpForLevel) / (xpForNext - xpForLevel)) * 100);
 
-  const handleSaveText = () => {
-    update.mutate(
-      { data: { bio, city, bannerUrl } },
-      {
-        onSuccess: () => {
-          qc.invalidateQueries({ queryKey: getGetMeQueryKey() });
-          toast.success("Профиль обновлён");
-          setEditOpen(false);
-        },
-        onError: (err: Error) => toast.error(err.message),
-      },
-    );
+  const handleSaveText = async () => {
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          bio,
+          city,
+          bannerUrl,
+          customAvatarUrl,
+          customBannerUrl,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error ?? json?.message ?? "Не удалось сохранить");
+      qc.invalidateQueries({ queryKey: getGetMeQueryKey() });
+      toast.success("Профиль обновлён");
+      setEditOpen(false);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Ошибка сохранения профиля");
+    }
   };
 
   const handleAvatarSave = (
@@ -185,13 +223,8 @@ export default function Profile() {
     );
   };
 
-  const handle3DSave = (cfg: Avatar3DConfig) => {
-    saveAvatar3D(user.id, cfg);
-    setAvatar3d(cfg);
-    toast.success("3D-аватар сохранён");
-  };
-
   const banner =
+    customBannerUrl ||
     user.bannerUrl ||
     "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1600";
 
@@ -219,20 +252,21 @@ export default function Profile() {
         >
           <div className="flex flex-col items-center gap-3 -mt-16 md:-mt-20">
             <div className="border-4 border-background shadow-[6px_6px_0px_0px_hsl(var(--primary))] relative">
-              <UserAvatar
-                slots={user.avatarSlots}
-                active={user.activeAvatarSlot ?? 0}
-                nickname={user.nickname}
-                size={140}
-                className="bg-card"
-              />
-              {/* Mini 3D preview overlay */}
-              {display3d && (
-                <div className="absolute -bottom-2 -right-2 h-14 w-14 border-2 border-background bg-background overflow-hidden hidden md:block">
-                  <Suspense fallback={<div className="h-full w-full bg-muted" />}>
-                    <Avatar3DView config={display3d} size={56} />
-                  </Suspense>
-                </div>
+              {customAvatarUrl ? (
+                <img
+                  src={customAvatarUrl}
+                  alt={user.nickname}
+                  className="bg-card object-cover"
+                  style={{ width: 140, height: 140 }}
+                />
+              ) : (
+                <UserAvatar
+                  slots={user.avatarSlots}
+                  active={user.activeAvatarSlot ?? 0}
+                  nickname={user.nickname}
+                  size={140}
+                  className="bg-card"
+                />
               )}
             </div>
             <AvatarPicker
@@ -313,16 +347,44 @@ export default function Profile() {
                       </div>
                       <div>
                         <Label className="font-bold uppercase text-xs">Город</Label>
-                        <Input
-                          value={city}
-                          onChange={(e) => setCity(e.target.value.slice(0, 64))}
-                          className="rounded-none border-2 h-11 mt-1"
-                          placeholder="Москва, Нижний Новгород..."
-                        />
+                        <div className="mt-1">
+                          <CityAutocomplete
+                            value={city}
+                            onChange={(v) => setCity(v.slice(0, 64))}
+                          />
+                        </div>
                       </div>
                       <div>
                         <Label className="font-bold uppercase text-xs">
-                          Обложка
+                          Свой аватар (изображение)
+                        </Label>
+                        <div className="mt-2">
+                          <ImageUpload
+                            value={customAvatarUrl}
+                            onChange={(url) => setCustomAvatarUrl(url)}
+                            label="Загрузить аватар"
+                            hint="Квадратное фото, до 5 МБ"
+                            height={140}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="font-bold uppercase text-xs">
+                          Своя обложка профиля
+                        </Label>
+                        <div className="mt-2">
+                          <ImageUpload
+                            value={customBannerUrl}
+                            onChange={(url) => setCustomBannerUrl(url)}
+                            label="Загрузить обложку"
+                            hint="Широкая картинка, до 5 МБ"
+                            height={120}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="font-bold uppercase text-xs">
+                          Готовая обложка
                         </Label>
                         <Input
                           value={bannerUrl}
@@ -560,18 +622,72 @@ export default function Profile() {
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <h2 className="text-lg font-black uppercase flex items-center gap-2">
                   <Boxes className="h-5 w-5 text-primary" />
-                  3D-аватар
+                  3D-человечек
                 </h2>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                  локально на устройстве · WebGL
-                </span>
+                <Link href="/shop">
+                  <Button
+                    size="sm"
+                    className="rounded-none font-bold uppercase font-mono"
+                  >
+                    <ShoppingBag className="h-4 w-4 mr-2" />
+                    В магазин
+                  </Button>
+                </Link>
               </div>
-              <Suspense fallback={<InlineLoader label="3D scene" />}>
-                <Avatar3DEditor
-                  initial={display3d ?? undefined}
-                  onSave={handle3DSave}
-                />
-              </Suspense>
+              <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-5 items-start">
+                <div className="aspect-square bg-gradient-to-b from-background via-card to-background border-2 border-border overflow-hidden">
+                  <Suspense fallback={<InlineLoader label="3D scene" />}>
+                    {shopMe ? (
+                      <AvatarHuman
+                        equipped={shopMe.equipped}
+                        items={shopMe.items}
+                        size={260}
+                      />
+                    ) : (
+                      <InlineLoader label="3D scene" />
+                    )}
+                  </Suspense>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <p className="text-foreground/80">
+                    Это твой 3D-человечек. Покупай шапки, очки, куртки и
+                    футболки в магазине за очки, заработанные на квестах.
+                  </p>
+                  <div className="border-2 border-border bg-muted/30 p-3">
+                    <div className="text-[11px] font-mono uppercase text-muted-foreground">
+                      Баланс
+                    </div>
+                    <div className="text-2xl font-black tabular-nums">
+                      {shopMe?.points ?? xp} XP
+                    </div>
+                  </div>
+                  <div className="border-2 border-border bg-muted/30 p-3">
+                    <div className="text-[11px] font-mono uppercase text-muted-foreground mb-1">
+                      Надето сейчас
+                    </div>
+                    {shopMe && Object.keys(shopMe.equipped).length > 0 ? (
+                      <ul className="text-xs font-mono space-y-0.5">
+                        {Object.entries(shopMe.equipped).map(([slot, itemId]) => {
+                          if (!itemId) return null;
+                          const item = shopMe.items.find((i) => i.id === itemId);
+                          return (
+                            <li key={slot} className="flex justify-between">
+                              <span className="text-muted-foreground uppercase">
+                                {slot}
+                              </span>
+                              <span className="font-bold">{item?.name ?? itemId}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="text-xs font-mono text-muted-foreground">
+                        Базовый комплект — открой магазин, чтобы переодеться.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
             </motion.div>
           </TabsContent>
         </Tabs>
