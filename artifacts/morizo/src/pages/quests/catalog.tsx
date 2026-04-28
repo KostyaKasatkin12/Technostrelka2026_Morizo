@@ -40,9 +40,22 @@ const TRAVEL_MODES: {
   { value: "off_road", label: "Без дорог", shortLabel: "Без дорог", bonus: "×1.5 к очкам", multiplier: "×1.5", icon: Mountain },
 ];
 
+const TRAVEL_MODE_KEY = "morizo_preferred_travel_mode";
+
+function readStoredTravelMode(): TravelMode | null {
+  try {
+    const stored = localStorage.getItem(TRAVEL_MODE_KEY);
+    if (stored && TRAVEL_MODES.some((m) => m.value === stored)) {
+      return stored as TravelMode;
+    }
+  } catch {
+  }
+  return null;
+}
+
 export default function Catalog() {
   const [search, setSearch] = useState("");
-  const [travelMode, setTravelMode] = useState<TravelMode | null>(null);
+  const [travelMode, setTravelMode] = useState<TravelMode | null>(readStoredTravelMode);
 
   const searchString = useSearch();
   const [, setLocation] = useLocation();
@@ -67,6 +80,17 @@ export default function Catalog() {
     params.set("page", String(page));
     setLocation(`/quests?${params.toString()}`);
   }
+
+  useEffect(() => {
+    try {
+      if (travelMode) {
+        localStorage.setItem(TRAVEL_MODE_KEY, travelMode);
+      } else {
+        localStorage.removeItem(TRAVEL_MODE_KEY);
+      }
+    } catch {
+    }
+  }, [travelMode]);
 
   const prevSearch = useRef(search);
   useEffect(() => {
