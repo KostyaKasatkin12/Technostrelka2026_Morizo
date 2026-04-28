@@ -1,9 +1,12 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { QueryClient, QueryClientProvider, QueryCache, MutationCache, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import Unauthorized from "@/pages/unauthorized";
+import Forbidden from "@/pages/forbidden";
 
 import Layout from "@/components/layout";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -38,7 +41,7 @@ function describeError(err: unknown): string {
   const status: number | undefined = anyErr?.status ?? anyErr?.response?.status;
   const data = anyErr?.data ?? anyErr?.response?.data;
   const detail =
-    (typeof data === "object" && data !== null && (data.error || data.message || data.detail || data.title)) ||
+    (typeof data === "object" && data !== null && (data.message || data.error || data.detail || data.title)) ||
     anyErr?.message;
 
   if (status === 401) return "Требуется вход. Авторизуйтесь, чтобы продолжить.";
@@ -96,9 +99,31 @@ const queryClient = new QueryClient({
   },
 });
 
+function ApiErrorRedirect() {
+  const [location, navigate] = useLocation();
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    const unsubscribe = qc.getQueryCache().subscribe((event) => {
+      if (event.type !== "updated") return;
+      if (shouldSilenceQuery(event.query)) return;
+      const status = (event.query.state.error as any)?.status;
+      if (status === 401 && location !== "/login" && location !== "/register" && location !== "/401") {
+        navigate("/401");
+      } else if (status === 403 && location !== "/403") {
+        navigate("/403");
+      }
+    });
+    return unsubscribe;
+  }, [qc, navigate, location]);
+
+  return null;
+}
+
 function Router() {
   return (
     <Layout>
+      <ApiErrorRedirect />
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/login" component={Login} />
@@ -125,6 +150,8 @@ function Router() {
         <Route path="/games" component={GamesPage} />
         <Route path="/games/city-quiz" component={CityQuiz} />
         <Route path="/feed" component={FeedPage} />
+        <Route path="/401" component={Unauthorized} />
+        <Route path="/403" component={Forbidden} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

@@ -39,11 +39,15 @@ export function HomeMap({
         mapRef.current = map;
 
         const clusterer = new ymaps.Clusterer({
-          preset: "islands#invertedGreenClusterIcons",
+          preset: "islands#invertedVioletClusterIcons",
           groupByCoordinates: false,
           clusterDisableClickZoom: false,
           clusterHideIconOnBalloonOpen: false,
           geoObjectHideIconOnBalloonOpen: false,
+          clusterIconColor: "#a3e635",
+          clusterBalloonContentBodyLayout: ymaps.templateLayoutFactory?.createClass?.(
+            '<div style="font-family:monospace;font-size:12px;">Квесты: $[properties.geoObjects.length]</div>'
+          ),
         });
 
         const placemarks = pins.map((p) => {

@@ -11,6 +11,7 @@ import {
   chatChannelsTable,
   chatMembersTable,
   chatMessagesTable,
+  playSessionsTable,
 } from "@workspace/db";
 
 type SeedQuest = {
@@ -813,6 +814,114 @@ export async function runSeed(): Promise<void> {
       })
       .onConflictDoNothing();
   }
+
+  // ---------- PLAY SESSIONS ----------
+  const publishedQuests = await db
+    .select({ id: questsTable.id, durationMin: questsTable.durationMin, difficulty: questsTable.difficulty })
+    .from(questsTable)
+    .where(sql`${questsTable.status} = 'published'`);
+
+  type PlaySessionInsert = {
+    questId: number;
+    userId: number;
+    teamId?: number | null;
+    mode: "solo" | "team";
+    status: "completed";
+    travelMode: "foot" | "transport" | "public_transport" | "dirt_road" | "off_road";
+    currentIndex: number;
+    score: number;
+    startedAt: Date;
+    finishedAt: Date;
+  };
+
+  const sessionInserts: PlaySessionInsert[] = [];
+  const now = new Date();
+
+  const SESSIONS_PLAN: Array<{
+    playerEmail: string;
+    questIdx: number;
+    teamIdx?: number;
+    daysAgo: number;
+    scoreMultiplier: number;
+    mode: "solo" | "team";
+    travel: "foot" | "transport" | "public_transport";
+  }> = [
+    { playerEmail: "alex@morizo.app", questIdx: 0, daysAgo: 30, scoreMultiplier: 1.0, mode: "solo", travel: "foot" },
+    { playerEmail: "kira@morizo.app", questIdx: 1, daysAgo: 25, scoreMultiplier: 0.9, mode: "solo", travel: "foot" },
+    { playerEmail: "max@morizo.app", questIdx: 2, daysAgo: 22, scoreMultiplier: 1.1, mode: "solo", travel: "transport" },
+    { playerEmail: "sonya@morizo.app", questIdx: 3, daysAgo: 20, scoreMultiplier: 0.85, mode: "solo", travel: "foot" },
+    { playerEmail: "demid@morizo.app", questIdx: 5, daysAgo: 18, scoreMultiplier: 1.0, mode: "solo", travel: "public_transport" },
+    { playerEmail: "polina@morizo.app", questIdx: 6, daysAgo: 16, scoreMultiplier: 0.95, mode: "solo", travel: "transport" },
+    { playerEmail: "alex@morizo.app", questIdx: 4, teamIdx: 0, daysAgo: 14, scoreMultiplier: 1.2, mode: "team", travel: "foot" },
+    { playerEmail: "kira@morizo.app", questIdx: 7, daysAgo: 12, scoreMultiplier: 1.0, mode: "solo", travel: "foot" },
+    { playerEmail: "max@morizo.app", questIdx: 8, daysAgo: 10, scoreMultiplier: 0.8, mode: "solo", travel: "foot" },
+    { playerEmail: "sonya@morizo.app", questIdx: 0, daysAgo: 9, scoreMultiplier: 1.1, mode: "solo", travel: "foot" },
+    { playerEmail: "demid@morizo.app", questIdx: 9, daysAgo: 8, scoreMultiplier: 0.9, mode: "solo", travel: "public_transport" },
+    { playerEmail: "polina@morizo.app", questIdx: 1, teamIdx: 2, daysAgo: 6, scoreMultiplier: 1.15, mode: "team", travel: "foot" },
+    { playerEmail: "alex@morizo.app", questIdx: 2, daysAgo: 5, scoreMultiplier: 1.3, mode: "solo", travel: "foot" },
+    { playerEmail: "kira@morizo.app", questIdx: 4, teamIdx: 1, daysAgo: 4, scoreMultiplier: 1.0, mode: "team", travel: "transport" },
+    { playerEmail: "max@morizo.app", questIdx: 5, daysAgo: 3, scoreMultiplier: 0.95, mode: "solo", travel: "foot" },
+    { playerEmail: "sonya@morizo.app", questIdx: 6, daysAgo: 2, scoreMultiplier: 1.05, mode: "solo", travel: "transport" },
+  ];
+
+  for (const plan of SESSIONS_PLAN) {
+    const quest = publishedQuests[plan.questIdx % publishedQuests.length];
+    if (!quest) continue;
+    const userId = userMap.get(plan.playerEmail);
+    if (!userId) continue;
+
+    const baseScore = 100 + quest.difficulty * 50;
+    const score = Math.round(baseScore * plan.scoreMultiplier);
+    const durationMs = quest.durationMin * 60 * 1000 * (0.8 + Math.random() * 0.4);
+    const startedAt = new Date(now.getTime() - plan.daysAgo * 24 * 60 * 60 * 1000);
+    const finishedAt = new Date(startedAt.getTime() + durationMs);
+
+    const teamId = plan.teamIdx !== undefined ? teamIds[plan.teamIdx] : null;
+
+    sessionInserts.push({
+      questId: quest.id,
+      userId,
+      teamId: teamId ?? null,
+      mode: plan.mode,
+      status: "completed",
+      travelMode: plan.travel,
+      currentIndex: 999,
+      score,
+      startedAt,
+      finishedAt,
+    });
+  }
+
+  if (sessionInserts.length > 0) {
+    await db.insert(playSessionsTable).values(sessionInserts);
+  }
+
+  // update user stats
+  const scoreByUser = new Map<number, { pts: number; cnt: number }>();
+  for (const s of sessionInserts) {
+    const prev = scoreByUser.get(s.userId) ?? { pts: 0, cnt: 0 };
+    scoreByUser.set(s.userId, { pts: prev.pts + s.score, cnt: prev.cnt + 1 });
+  }
+  for (const [uid, stats] of scoreByUser) {
+    await db
+      .update(usersTable)
+      .set({ points: stats.pts, completedCount: stats.cnt })
+      .where(sql`${usersTable.id} = ${uid}`);
+  }
+
+  // update quest completion counts
+  const countByQuest = new Map<number, number>();
+  for (const s of sessionInserts) {
+    countByQuest.set(s.questId, (countByQuest.get(s.questId) ?? 0) + 1);
+  }
+  for (const [qid, cnt] of countByQuest) {
+    await db
+      .update(questsTable)
+      .set({ completionCount: cnt })
+      .where(sql`${questsTable.id} = ${qid}`);
+  }
+
+  console.log(`[seed] Прохождений: ${sessionInserts.length}`);
 
   // ---------- DEMO CHATS ----------
   // Quest gathering chat for the first published quest

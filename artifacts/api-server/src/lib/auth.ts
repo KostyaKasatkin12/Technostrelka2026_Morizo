@@ -69,7 +69,7 @@ export function requireAuth(
   next: NextFunction,
 ): void {
   if (!req.user) {
-    res.status(401).json({ error: "Не авторизован" });
+    res.status(401).json({ error: "UNAUTHORIZED", message: "Не авторизован" });
     return;
   }
   next();
@@ -81,11 +81,11 @@ export function requireModerator(
   next: NextFunction,
 ): void {
   if (!req.user) {
-    res.status(401).json({ error: "Не авторизован" });
+    res.status(401).json({ error: "UNAUTHORIZED", message: "Не авторизован" });
     return;
   }
   if (req.user.role !== "moderator") {
-    res.status(403).json({ error: "Нужны права модератора" });
+    res.status(403).json({ error: "FORBIDDEN", message: "Нужны права модератора" });
     return;
   }
   next();

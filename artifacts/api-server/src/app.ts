@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import { logger } from "./lib/logger.ts";
 import { attachUser } from "./lib/auth.ts";
+import { normalizeErrorResponses } from "./middleware/error-normalizer.ts";
 import authRouter from "./routes/auth.ts";
 import questsRouter from "./routes/quests.ts";
 import checkpointsRouter from "./routes/checkpoints.ts";
@@ -38,6 +39,7 @@ export function buildApiApp(): Express {
   );
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+  app.use(normalizeErrorResponses);
   app.use(attachUser);
 
   app.get("/health", (_req, res): void => {
@@ -65,13 +67,13 @@ export function buildApiApp(): Express {
   app.use(minigamesRouter);
 
   app.use((req: Request, res: Response): void => {
-    res.status(404).json({ error: "Маршрут не найден", path: req.path });
+    res.status(404).json({ error: "NOT_FOUND", message: "Маршрут не найден", path: req.path });
   });
 
   app.use(
     (err: Error, req: Request, res: Response, _next: NextFunction): void => {
       req.log.error({ err }, "Unhandled error");
-      res.status(500).json({ error: "Внутренняя ошибка сервера" });
+      res.status(500).json({ error: "INTERNAL_SERVER_ERROR", message: "Внутренняя ошибка сервера" });
     },
   );
 
