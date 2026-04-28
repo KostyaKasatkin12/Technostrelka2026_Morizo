@@ -83,6 +83,8 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (err, _vars, _ctx, mutation) => {
       if (mutation.options.onError) return;
+      const status = (err as any)?.status;
+      if (status === 401 || status === 403) return;
       toast.error(describeError(err));
     },
   }),
@@ -104,17 +106,31 @@ function ApiErrorRedirect() {
   const qc = useQueryClient();
 
   useEffect(() => {
-    const unsubscribe = qc.getQueryCache().subscribe((event) => {
-      if (event.type !== "updated") return;
-      if (shouldSilenceQuery(event.query)) return;
-      const status = (event.query.state.error as any)?.status;
+    function handleStatus(status: number | undefined) {
       if (status === 401 && location !== "/login" && location !== "/register" && location !== "/401") {
         navigate("/401");
       } else if (status === 403 && location !== "/403") {
         navigate("/403");
       }
+    }
+
+    const unsubscribeQueries = qc.getQueryCache().subscribe((event) => {
+      if (event.type !== "updated") return;
+      if (shouldSilenceQuery(event.query)) return;
+      const status = (event.query.state.error as any)?.status;
+      handleStatus(status);
     });
-    return unsubscribe;
+
+    const unsubscribeMutations = qc.getMutationCache().subscribe((event) => {
+      if (event.type !== "updated") return;
+      const status = (event.mutation?.state.error as any)?.status;
+      handleStatus(status);
+    });
+
+    return () => {
+      unsubscribeQueries();
+      unsubscribeMutations();
+    };
   }, [qc, navigate, location]);
 
   return null;
