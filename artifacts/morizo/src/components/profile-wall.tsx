@@ -30,8 +30,8 @@ function fmtTime(s: string) {
   }
 }
 
-function PostCard({ post, currentUserId, wallOwnerId, onDelete, onReact }:
-  { post: Post; currentUserId?: number; wallOwnerId: number; onDelete: (id: number) => void; onReact: (id: number, emoji: string) => void }) {
+function PostCard({ post, currentUserId, isModerator, onDelete, onReact }:
+  { post: Post; currentUserId?: number; isModerator?: boolean; onDelete: (id: number) => void; onReact: (id: number, emoji: string) => void }) {
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentText, setCommentText] = useState("");
@@ -78,7 +78,7 @@ function PostCard({ post, currentUserId, wallOwnerId, onDelete, onReact }:
     if (res.ok) setComments(prev => prev.filter(c => c.id !== cid));
   };
 
-  const canDelete = currentUserId === post.author.id || currentUserId === wallOwnerId;
+  const canDelete = currentUserId === post.author.id || isModerator;
 
   return (
     <motion.div
@@ -152,7 +152,7 @@ function PostCard({ post, currentUserId, wallOwnerId, onDelete, onReact }:
                     <span className="text-xs font-bold font-mono text-primary mr-2">@{c.nickname}</span>
                     <span className="text-xs leading-relaxed break-words">{c.body}</span>
                   </div>
-                  {(currentUserId === c.userId || currentUserId === wallOwnerId) && (
+                  {(currentUserId === c.userId || isModerator) && (
                     <button onClick={() => deleteComment(c.id)} className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all shrink-0 mt-1">
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -187,7 +187,7 @@ function PostCard({ post, currentUserId, wallOwnerId, onDelete, onReact }:
   );
 }
 
-export function ProfileWall({ userId, currentUserId }: { userId: number; currentUserId?: number }) {
+export function ProfileWall({ userId, currentUserId, isModerator }: { userId: number; currentUserId?: number; isModerator?: boolean }) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState("");
@@ -279,7 +279,7 @@ export function ProfileWall({ userId, currentUserId }: { userId: number; current
 
   return (
     <div className="space-y-4">
-      {currentUserId && (
+      {currentUserId === userId && (
         <div className="border-2 border-border bg-card p-4 space-y-3">
           <Textarea
             value={text}
@@ -328,7 +328,7 @@ export function ProfileWall({ userId, currentUserId }: { userId: number; current
             key={post.id}
             post={post}
             currentUserId={currentUserId}
-            wallOwnerId={userId}
+            isModerator={isModerator}
             onDelete={deletePost}
             onReact={reactPost}
           />

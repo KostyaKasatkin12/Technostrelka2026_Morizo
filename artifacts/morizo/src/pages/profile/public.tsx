@@ -196,7 +196,7 @@ export default function PublicProfile() {
             <h2 className="font-black uppercase mb-4 flex items-center gap-2">
               <span className="text-primary">▪</span> Стена
             </h2>
-            <ProfileWall userId={userId} currentUserId={me?.user?.id} />
+            <ProfileWall userId={userId} currentUserId={me?.user?.id} isModerator={me?.user?.role === "moderator"} />
           </div>
         </div>
       </div>

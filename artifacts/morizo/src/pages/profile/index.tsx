@@ -623,7 +623,7 @@ export default function Profile() {
           </TabsContent>
 
           <TabsContent value="wall" className="mt-4">
-            <ProfileWall userId={user.id} currentUserId={user.id} />
+            <ProfileWall userId={user.id} currentUserId={user.id} isModerator={user.role === "moderator"} />
           </TabsContent>
 
           <TabsContent value="avatar3d" className="mt-4">
