@@ -19,9 +19,25 @@ import {
   Wand2,
   Lightbulb,
   ImageIcon,
+  Footprints,
+  Bus,
+  Car,
+  Bike,
+  Mountain,
+  type LucideIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CityAutocomplete } from "@/components/city-autocomplete";
+
+type TravelMode = "foot" | "transport" | "public_transport" | "dirt_road" | "off_road";
+
+const TRAVEL_MODES: { value: TravelMode; label: string; icon: LucideIcon }[] = [
+  { value: "foot", label: "Пешком", icon: Footprints },
+  { value: "public_transport", label: "Общественный транспорт", icon: Bus },
+  { value: "transport", label: "Личный транспорт", icon: Car },
+  { value: "dirt_road", label: "По грунтовкам", icon: Bike },
+  { value: "off_road", label: "Без дорог", icon: Mountain },
+];
 
 const COVER_PRESETS = [
   "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=1200",
@@ -63,6 +79,7 @@ export default function QuestNew() {
   const [difficulty, setDifficulty] = useState(2);
   const [durationMin, setDurationMin] = useState(60);
   const [rules, setRules] = useState("");
+  const [bestTravelMode, setBestTravelMode] = useState<TravelMode | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
 
   useEffect(() => {
@@ -110,6 +127,7 @@ export default function QuestNew() {
           difficulty,
           durationMin,
           rules: rules || undefined,
+          bestTravelMode: bestTravelMode ?? undefined,
         },
       },
       {
@@ -301,6 +319,34 @@ export default function QuestNew() {
               placeholder="Не вставать на проезжую часть, уважать местных жителей..."
               className="rounded-none border-2 mt-1"
             />
+          </div>
+
+          <div>
+            <Label className="text-xs font-bold uppercase">Рекомендованный способ передвижения</Label>
+            <p className="text-[11px] font-mono text-muted-foreground mt-0.5 mb-2">
+              Выбери способ передвижения, для которого лучше всего подходит этот маршрут. Игроки смогут найти квест по этому признаку.
+            </p>
+            <div className="flex flex-wrap gap-2 mt-1">
+              {TRAVEL_MODES.map((m) => {
+                const Icon = m.icon;
+                const isActive = bestTravelMode === m.value;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    onClick={() => setBestTravelMode(isActive ? null : m.value)}
+                    className={`flex items-center gap-2 px-3 py-2 border-2 font-mono text-sm transition-colors ${
+                      isActive
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card hover:border-primary/60 text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

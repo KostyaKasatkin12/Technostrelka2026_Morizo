@@ -25,6 +25,7 @@ export type QuestDTO = {
   checkpointCount?: number;
   completionCount?: number;
   avgRating?: number;
+  bestTravelMode?: Quest["bestTravelMode"];
   createdAt: Date;
   publishedAt?: Date;
 };
@@ -53,6 +54,7 @@ export function questDto(
     checkpointCount: extras?.checkpointCount,
     completionCount: quest.completionCount,
     avgRating: quest.avgRating ?? undefined,
+    bestTravelMode: quest.bestTravelMode ?? undefined,
     createdAt: quest.createdAt,
     publishedAt: quest.publishedAt ?? undefined,
   };

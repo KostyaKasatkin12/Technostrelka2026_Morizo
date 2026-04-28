@@ -318,6 +318,17 @@ export const QuestStatus = {
   rejected: "rejected",
 } as const;
 
+export type QuestBestTravelMode =
+  (typeof QuestBestTravelMode)[keyof typeof QuestBestTravelMode];
+
+export const QuestBestTravelMode = {
+  foot: "foot",
+  transport: "transport",
+  public_transport: "public_transport",
+  dirt_road: "dirt_road",
+  off_road: "off_road",
+} as const;
+
 export interface Quest {
   id: number;
   title: string;
@@ -341,6 +352,7 @@ export interface Quest {
   avgRating?: number;
   createdAt: string;
   publishedAt?: string;
+  bestTravelMode?: QuestBestTravelMode;
 }
 
 export type CheckpointTaskType =
@@ -393,6 +405,17 @@ export interface QuestSessionsStats {
   recentRuns: QuestRunEntry[];
 }
 
+export type CreateQuestBodyBestTravelMode =
+  (typeof CreateQuestBodyBestTravelMode)[keyof typeof CreateQuestBodyBestTravelMode];
+
+export const CreateQuestBodyBestTravelMode = {
+  foot: "foot",
+  transport: "transport",
+  public_transport: "public_transport",
+  dirt_road: "dirt_road",
+  off_road: "off_road",
+} as const;
+
 export interface CreateQuestBody {
   /** @minLength 5 */
   title: string;
@@ -409,7 +432,20 @@ export interface CreateQuestBody {
   /** @minimum 5 */
   durationMin: number;
   rules?: string;
+  bestTravelMode?: CreateQuestBodyBestTravelMode;
 }
+
+export type UpdateQuestBodyBestTravelMode =
+  | (typeof UpdateQuestBodyBestTravelMode)[keyof typeof UpdateQuestBodyBestTravelMode]
+  | null;
+
+export const UpdateQuestBodyBestTravelMode = {
+  foot: "foot",
+  transport: "transport",
+  public_transport: "public_transport",
+  dirt_road: "dirt_road",
+  off_road: "off_road",
+} as const;
 
 export interface UpdateQuestBody {
   title?: string;
@@ -425,6 +461,7 @@ export interface UpdateQuestBody {
   /** @minimum 5 */
   durationMin?: number;
   rules?: string;
+  bestTravelMode?: UpdateQuestBodyBestTravelMode;
 }
 
 export type CreateCheckpointBodyTaskType =
@@ -723,6 +760,7 @@ export type ListQuestsParams = {
   nearLng?: number;
   radiusKm?: number;
   sort?: ListQuestsSort;
+  bestTravelMode?: ListQuestsBestTravelMode;
 };
 
 export type ListQuestsSort =
@@ -732,6 +770,17 @@ export const ListQuestsSort = {
   recent: "recent",
   popular: "popular",
   rating: "rating",
+} as const;
+
+export type ListQuestsBestTravelMode =
+  (typeof ListQuestsBestTravelMode)[keyof typeof ListQuestsBestTravelMode];
+
+export const ListQuestsBestTravelMode = {
+  foot: "foot",
+  transport: "transport",
+  public_transport: "public_transport",
+  dirt_road: "dirt_road",
+  off_road: "off_road",
 } as const;
 
 export type GetQuestSessionsParams = {

@@ -40,16 +40,6 @@ const TRAVEL_MODES: {
   { value: "off_road", label: "Без дорог", shortLabel: "Без дорог", bonus: "×1.5 к очкам", multiplier: "×1.5", icon: Mountain },
 ];
 
-const URBAN_MODES: TravelMode[] = ["foot", "public_transport", "transport"];
-
-function deriveBestMode(questId: number, difficulty: number): TravelMode {
-  if (difficulty <= 1) return "public_transport";
-  if (difficulty === 2) return "foot";
-  if (difficulty === 3) return URBAN_MODES[questId % 3];
-  if (difficulty === 4) return "dirt_road";
-  return "off_road";
-}
-
 export default function Catalog() {
   const [search, setSearch] = useState("");
   const [travelMode, setTravelMode] = useState<TravelMode | null>(null);
@@ -59,18 +49,18 @@ export default function Catalog() {
 
   const currentPage = Math.max(1, parseInt(new URLSearchParams(searchString).get("page") ?? "1", 10) || 1);
 
-  const { data, isLoading } = useListQuests({ search, page: currentPage });
+  const { data, isLoading } = useListQuests({
+    search,
+    page: currentPage,
+    bestTravelMode: travelMode ?? undefined,
+  });
 
   const activeModeInfo = TRAVEL_MODES.find((m) => m.value === travelMode);
 
-  const allItems = data?.items ?? [];
+  const filteredItems = data?.items ?? [];
   const total = data?.total ?? 0;
   const pageSize = data?.pageSize ?? 10;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
-  const filteredItems = travelMode
-    ? allItems.filter((q) => deriveBestMode(q.id, q.difficulty) === travelMode)
-    : allItems;
 
   function navigatePage(page: number) {
     const params = new URLSearchParams(searchString);
@@ -89,6 +79,18 @@ export default function Catalog() {
       }
     }
   }, [search, currentPage, searchString, setLocation]);
+
+  const prevMode = useRef(travelMode);
+  useEffect(() => {
+    if (travelMode !== prevMode.current) {
+      prevMode.current = travelMode;
+      if (currentPage !== 1) {
+        const params = new URLSearchParams(searchString);
+        params.set("page", "1");
+        setLocation(`/quests?${params.toString()}`);
+      }
+    }
+  }, [travelMode, currentPage, searchString, setLocation]);
 
   useEffect(() => {
     if (!isLoading && totalPages > 0 && currentPage > totalPages) {
@@ -176,7 +178,7 @@ export default function Catalog() {
             <div className="border-2 border-primary bg-primary/5 px-4 py-3 flex items-center gap-3 font-mono text-sm">
               <Zap className="h-4 w-4 text-primary shrink-0" />
               <span>
-                Показаны квесты, лучше всего подходящие для{" "}
+                Показаны квесты с рекомендованным режимом{" "}
                 <span className="font-bold text-primary">«{activeModeInfo.label}»</span>.
                 Сессии с этим режимом получают{" "}
                 <span className="font-bold text-primary">{activeModeInfo.bonus}</span>.

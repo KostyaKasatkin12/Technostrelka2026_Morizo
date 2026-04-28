@@ -154,6 +154,9 @@ export const ListQuestsQueryParams = zod.object({
   nearLng: zod.coerce.number().optional(),
   radiusKm: zod.coerce.number().optional(),
   sort: zod.enum(["recent", "popular", "rating"]).optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 export const listQuestsResponseItemsItemDifficultyMax = 5;
@@ -188,6 +191,15 @@ export const ListQuestsResponse = zod.object({
       avgRating: zod.number().optional(),
       createdAt: zod.coerce.date(),
       publishedAt: zod.coerce.date().optional(),
+      bestTravelMode: zod
+        .enum([
+          "foot",
+          "transport",
+          "public_transport",
+          "dirt_road",
+          "off_road",
+        ])
+        .optional(),
     }),
   ),
   total: zod.number(),
@@ -215,6 +227,9 @@ export const CreateQuestBody = zod.object({
   difficulty: zod.number().min(1).max(createQuestBodyDifficultyMax),
   durationMin: zod.number().min(createQuestBodyDurationMinMin),
   rules: zod.string().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 export const createQuestResponseDifficultyMax = 5;
@@ -244,6 +259,9 @@ export const CreateQuestResponse = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 /**
@@ -276,6 +294,9 @@ export const ListMyQuestsResponseItem = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 export const ListMyQuestsResponse = zod.array(ListMyQuestsResponseItem);
 
@@ -311,6 +332,9 @@ export const GetQuestResponse = zod.object({
     avgRating: zod.number().optional(),
     createdAt: zod.coerce.date(),
     publishedAt: zod.coerce.date().optional(),
+    bestTravelMode: zod
+      .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+      .optional(),
   }),
   checkpoints: zod.array(
     zod.object({
@@ -348,6 +372,9 @@ export const UpdateQuestBody = zod.object({
   difficulty: zod.number().min(1).max(updateQuestBodyDifficultyMax).optional(),
   durationMin: zod.number().min(updateQuestBodyDurationMinMin).optional(),
   rules: zod.string().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .nullish(),
 });
 
 export const updateQuestResponseDifficultyMax = 5;
@@ -377,6 +404,9 @@ export const UpdateQuestResponse = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 /**
@@ -413,6 +443,9 @@ export const SubmitQuestResponse = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 /**
@@ -481,6 +514,9 @@ export const ArchiveQuestResponse = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 export const ListCheckpointsParams = zod.object({
@@ -806,6 +842,9 @@ export const GetSessionResponse = zod.object({
     avgRating: zod.number().optional(),
     createdAt: zod.coerce.date(),
     publishedAt: zod.coerce.date().optional(),
+    bestTravelMode: zod
+      .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+      .optional(),
   }),
   checkpoints: zod.array(
     zod.object({
@@ -974,6 +1013,9 @@ export const ModerationQueueResponseItem = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 export const ModerationQueueResponse = zod.array(ModerationQueueResponseItem);
 
@@ -1008,6 +1050,9 @@ export const ApproveQuestResponse = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 export const RejectQuestParams = zod.object({
@@ -1047,6 +1092,9 @@ export const RejectQuestResponse = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 /**
@@ -1093,6 +1141,9 @@ export const FeaturedQuestsResponseItem = zod.object({
   avgRating: zod.number().optional(),
   createdAt: zod.coerce.date(),
   publishedAt: zod.coerce.date().optional(),
+  bestTravelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 export const FeaturedQuestsResponse = zod.array(FeaturedQuestsResponseItem);
 

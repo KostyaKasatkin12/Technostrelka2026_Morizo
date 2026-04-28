@@ -5,6 +5,7 @@
  * MORIZO API — городские квесты
  * OpenAPI spec version: 0.1.0
  */
+import type { UpdateQuestBodyBestTravelMode } from "./updateQuestBodyBestTravelMode";
 
 export interface UpdateQuestBody {
   title?: string;
@@ -20,4 +21,5 @@ export interface UpdateQuestBody {
   /** @minimum 5 */
   durationMin?: number;
   rules?: string;
+  bestTravelMode?: UpdateQuestBodyBestTravelMode;
 }

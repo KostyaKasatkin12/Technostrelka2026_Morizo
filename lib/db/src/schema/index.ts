@@ -112,6 +112,7 @@ export const questsTable = pgTable(
       .references(() => usersTable.id, { onDelete: "cascade" }),
     completionCount: integer("completion_count").notNull().default(0),
     avgRating: doublePrecision("avg_rating"),
+    bestTravelMode: travelModeEnum("best_travel_mode"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

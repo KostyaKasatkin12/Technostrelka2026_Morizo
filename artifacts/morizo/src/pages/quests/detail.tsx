@@ -282,6 +282,17 @@ export default function QuestDetail() {
                 до {quest.maxTeamSize} игроков
               </span>
             )}
+            {quest.bestTravelMode && (() => {
+              const modeInfo = TRAVEL_MODES.find((m) => m.value === quest.bestTravelMode);
+              if (!modeInfo) return null;
+              const Icon = modeInfo.icon;
+              return (
+                <span className="border border-primary/60 bg-primary/5 text-primary px-2 py-0.5 text-xs font-bold uppercase flex items-center gap-1 font-mono">
+                  <Icon className="h-3 w-3" />
+                  {modeInfo.label}
+                </span>
+              );
+            })()}
           </div>
 
           <div>

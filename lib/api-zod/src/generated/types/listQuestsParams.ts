@@ -5,6 +5,7 @@
  * MORIZO API — городские квесты
  * OpenAPI spec version: 0.1.0
  */
+import type { ListQuestsBestTravelMode } from "./listQuestsBestTravelMode";
 import type { ListQuestsSort } from "./listQuestsSort";
 
 export type ListQuestsParams = {
@@ -28,4 +29,5 @@ export type ListQuestsParams = {
   nearLng?: number;
   radiusKm?: number;
   sort?: ListQuestsSort;
+  bestTravelMode?: ListQuestsBestTravelMode;
 };

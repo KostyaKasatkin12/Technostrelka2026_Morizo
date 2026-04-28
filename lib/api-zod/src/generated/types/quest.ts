@@ -5,6 +5,7 @@
  * MORIZO API — городские квесты
  * OpenAPI spec version: 0.1.0
  */
+import type { QuestBestTravelMode } from "./questBestTravelMode";
 import type { QuestStatus } from "./questStatus";
 
 export interface Quest {
@@ -30,4 +31,5 @@ export interface Quest {
   avgRating?: number;
   createdAt: Date;
   publishedAt?: Date;
+  bestTravelMode?: QuestBestTravelMode;
 }

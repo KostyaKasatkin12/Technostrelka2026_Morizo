@@ -32,11 +32,27 @@ import {
   MapPin,
   Upload,
   ImageIcon,
+  Footprints,
+  Bus,
+  Car,
+  Bike,
+  Mountain,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { QuestStatusBadge } from "@/components/quest-status-badge";
 import { loadYandexMaps } from "@/lib/yandex-maps";
 import { QuestMap } from "@/components/quest-map";
+
+type TravelMode = "foot" | "transport" | "public_transport" | "dirt_road" | "off_road";
+
+const TRAVEL_MODES: { value: TravelMode; label: string; icon: LucideIcon }[] = [
+  { value: "foot", label: "Пешком", icon: Footprints },
+  { value: "public_transport", label: "Общественный транспорт", icon: Bus },
+  { value: "transport", label: "Личный транспорт", icon: Car },
+  { value: "dirt_road", label: "По грунтовкам", icon: Bike },
+  { value: "off_road", label: "Без дорог", icon: Mountain },
+];
 
 export default function QuestEdit() {
   const params = useParams();
@@ -62,6 +78,7 @@ export default function QuestEdit() {
     durationMin: number;
     rules: string;
     coverUrl: string;
+    bestTravelMode: TravelMode | null;
   } | null>(null);
 
   useEffect(() => {
@@ -74,6 +91,7 @@ export default function QuestEdit() {
         durationMin: data.quest.durationMin,
         rules: data.quest.rules ?? "",
         coverUrl: data.quest.coverUrl ?? "",
+        bestTravelMode: (data.quest.bestTravelMode as TravelMode) ?? null,
       });
     }
   }, [data, meta]);
@@ -138,6 +156,7 @@ export default function QuestEdit() {
           durationMin: meta.durationMin,
           rules: meta.rules || undefined,
           coverUrl: meta.coverUrl || undefined,
+          bestTravelMode: meta.bestTravelMode,
         },
       },
       {
@@ -318,6 +337,33 @@ export default function QuestEdit() {
             rows={3}
             className="rounded-none border-2 mt-1"
           />
+        </div>
+        <div>
+          <Label className="text-xs font-bold uppercase">Рекомендованный способ передвижения</Label>
+          <p className="text-[11px] font-mono text-muted-foreground mt-0.5 mb-2">
+            Выбери способ передвижения, для которого лучше всего подходит этот маршрут. Игроки смогут фильтровать каталог по этому признаку.
+          </p>
+          <div className="flex flex-wrap gap-2 mt-1">
+            {TRAVEL_MODES.map((m) => {
+              const Icon = m.icon;
+              const isActive = meta.bestTravelMode === m.value;
+              return (
+                <button
+                  key={m.value}
+                  type="button"
+                  onClick={() => setMeta({ ...meta, bestTravelMode: isActive ? null : m.value })}
+                  className={`flex items-center gap-2 px-3 py-2 border-2 font-mono text-sm transition-colors ${
+                    isActive
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card hover:border-primary/60 text-foreground"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <Button
           onClick={saveMeta}

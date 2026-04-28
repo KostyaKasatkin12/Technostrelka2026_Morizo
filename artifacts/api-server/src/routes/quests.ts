@@ -50,7 +50,7 @@ router.get("/quests", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const { page, city, difficultyMin, difficultyMax, search, sort } =
+  const { page, city, difficultyMin, difficultyMax, search, sort, bestTravelMode } =
     parsed.data;
 
   const conds = [eq(questsTable.status, "published" as const)];
@@ -59,6 +59,8 @@ router.get("/quests", async (req, res): Promise<void> => {
     conds.push(gte(questsTable.difficulty, difficultyMin));
   if (difficultyMax !== undefined)
     conds.push(lte(questsTable.difficulty, difficultyMax));
+  if (bestTravelMode)
+    conds.push(eq(questsTable.bestTravelMode, bestTravelMode));
   if (search) {
     const like = `%${search}%`;
     conds.push(
