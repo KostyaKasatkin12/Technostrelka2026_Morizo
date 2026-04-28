@@ -101,7 +101,7 @@ const SEED_QUESTS: SeedQuest[] = [
     rules:
       "Не заходи за ограждения. Веди себя спокойно у мемориала. Береги исторические объекты.",
     coverUrl:
-      "https://images.unsplash.com/photo-1556610961-2fecc5927173?w=1200",
+      "https://visaliv.s3.ap-south-1.amazonaws.com/Nizhny-Novgorod-Kremlin-Russia.jpg",
     status: "published",
     authorEmail: "alex@morizo.app",
     checkpoints: [
@@ -153,7 +153,7 @@ const SEED_QUESTS: SeedQuest[] = [
     durationMin: 60,
     rules: "Не порти стены, не клей наклейки.",
     coverUrl:
-      "https://images.unsplash.com/photo-1551913902-c92207136625?w=1200",
+      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200",
     status: "published",
     authorEmail: "kira@morizo.app",
     checkpoints: [
@@ -236,7 +236,7 @@ const SEED_QUESTS: SeedQuest[] = [
     durationMin: 45,
     rules: "Не вставай в кабинке, держись за поручни.",
     coverUrl:
-      "https://images.unsplash.com/photo-1504805572947-34fad45aed93?w=1200",
+      "https://cdn-imgix.headout.com/media/images/c95e8c9e07c4a822f676e05358254fd3-Telecabine%20Lisbon%20Experience.jpg?auto=compress&w=1200",
     status: "published",
     authorEmail: "sonya@morizo.app",
     checkpoints: [
@@ -245,17 +245,17 @@ const SEED_QUESTS: SeedQuest[] = [
         task: "Город-побратим на другом конце канатки?",
         taskType: "code_word",
         codeAnswer: "Бор",
-        lat: 56.3260,
-        lng: 44.0240,
+        lat: 56.3263,
+        lng: 44.0260,
       },
       {
-        name: "Опора над Волгой",
+        name: "Смотровая на опору канатки",
         task: "Сколько примерно метров высота над водой?",
         taskType: "choice",
         choiceOptions: ["20", "50", "82", "120"],
         choiceAnswerIndex: 2,
-        lat: 56.3290,
-        lng: 44.0410,
+        lat: 56.3268,
+        lng: 44.0272,
       },
       {
         name: "Станция «Бор»",
@@ -411,7 +411,7 @@ const SEED_QUESTS: SeedQuest[] = [
     rules:
       "На территории монастыря — тихо, головной убор по правилам места.",
     coverUrl:
-      "https://images.unsplash.com/photo-1465778893808-9b3d1b443be4?w=1200",
+      "https://upload.wikimedia.org/wikipedia/commons/5/5b/Nizhny_Novgorod_Pechersky_Monastery.JPG",
     status: "published",
     authorEmail: "kira@morizo.app",
     checkpoints: [

@@ -41,3 +41,8 @@ externalPort = 3001
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+VITE_YANDEX_MAPS_API_KEY = "24a47b88-5560-4b6f-bfda-0d84ce41db2d"

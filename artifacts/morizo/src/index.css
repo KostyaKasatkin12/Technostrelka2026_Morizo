@@ -71,64 +71,64 @@
 :root,
 :root[data-theme="neon"],
 .dark {
-  --background: 240 10% 4%;
-  --foreground: 0 0% 98%;
+  --background: 240 12% 3%;
+  --foreground: 0 0% 93%;
 
-  --card: 240 10% 6%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 240 10% 12%;
+  --card: 240 12% 5%;
+  --card-foreground: 0 0% 93%;
+  --card-border: 240 10% 10%;
 
-  --popover: 240 10% 6%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 240 10% 12%;
+  --popover: 240 12% 5%;
+  --popover-foreground: 0 0% 93%;
+  --popover-border: 240 10% 10%;
 
-  --primary: 75 100% 50%;
-  --primary-foreground: 240 10% 4%;
-  --primary-border: 75 100% 50%;
+  --primary: 75 80% 42%;
+  --primary-foreground: 240 12% 3%;
+  --primary-border: 75 80% 42%;
 
-  --secondary: 320 100% 50%;
+  --secondary: 320 72% 42%;
   --secondary-foreground: 0 0% 100%;
-  --secondary-border: 320 100% 50%;
+  --secondary-border: 320 72% 42%;
 
-  --muted: 240 10% 12%;
-  --muted-foreground: 240 5% 65%;
-  --muted-border: 240 10% 16%;
+  --muted: 240 10% 10%;
+  --muted-foreground: 240 5% 58%;
+  --muted-border: 240 10% 14%;
 
-  --accent: 280 100% 60%;
+  --accent: 280 74% 50%;
   --accent-foreground: 0 0% 100%;
-  --accent-border: 280 100% 60%;
+  --accent-border: 280 74% 50%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 76% 52%;
   --destructive-foreground: 0 0% 98%;
-  --destructive-border: 0 84% 60%;
+  --destructive-border: 0 76% 52%;
 
-  --border: 240 10% 16%;
-  --input: 240 10% 16%;
-  --ring: 75 100% 50%;
+  --border: 240 10% 14%;
+  --input: 240 10% 14%;
+  --ring: 75 80% 42%;
 
   --radius: 0.5rem;
 
-  --chart-1: 75 100% 50%;
-  --chart-2: 320 100% 50%;
-  --chart-3: 190 100% 50%;
-  --chart-4: 280 100% 60%;
-  --chart-5: 45 100% 50%;
+  --chart-1: 75 80% 42%;
+  --chart-2: 320 72% 42%;
+  --chart-3: 190 80% 44%;
+  --chart-4: 280 74% 50%;
+  --chart-5: 45 85% 44%;
 
-  --sidebar: 240 10% 4%;
-  --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 240 10% 12%;
-  --sidebar-primary: 75 100% 50%;
-  --sidebar-primary-foreground: 240 10% 4%;
-  --sidebar-accent: 240 10% 12%;
-  --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 75 100% 50%;
+  --sidebar: 240 12% 3%;
+  --sidebar-foreground: 0 0% 93%;
+  --sidebar-border: 240 10% 10%;
+  --sidebar-primary: 75 80% 42%;
+  --sidebar-primary-foreground: 240 12% 3%;
+  --sidebar-accent: 240 10% 10%;
+  --sidebar-accent-foreground: 0 0% 93%;
+  --sidebar-ring: 75 80% 42%;
 
   --app-font-sans: "Inter", -apple-system, "Segoe UI", sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: "JetBrains Mono", "Space Mono", "Cascadia Mono", monospace;
 
-  --scrollbar-thumb: 75 100% 50%;
-  --scrollbar-track: 240 10% 8%;
+  --scrollbar-thumb: 75 80% 42%;
+  --scrollbar-track: 240 12% 6%;
 }
 
 /* ============ SUNSET BRUTALIST ============ */
