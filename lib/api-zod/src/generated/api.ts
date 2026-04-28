@@ -701,6 +701,17 @@ export const StartSessionResponse = zod.object({
   score: zod.number(),
   startedAt: zod.coerce.date(),
   finishedAt: zod.coerce.date().optional(),
+  scoreBreakdown: zod
+    .object({
+      checkpointPoints: zod.number(),
+      completionBonus: zod.number(),
+      speedBonus: zod.number(),
+      elapsedSeconds: zod.number(),
+      difficultyMultiplier: zod.number(),
+      travelMultiplier: zod.number(),
+      subtotal: zod.number(),
+    })
+    .optional(),
 });
 
 export const ListMySessionsResponseItem = zod.object({
@@ -720,6 +731,17 @@ export const ListMySessionsResponseItem = zod.object({
   score: zod.number(),
   startedAt: zod.coerce.date(),
   finishedAt: zod.coerce.date().optional(),
+  scoreBreakdown: zod
+    .object({
+      checkpointPoints: zod.number(),
+      completionBonus: zod.number(),
+      speedBonus: zod.number(),
+      elapsedSeconds: zod.number(),
+      difficultyMultiplier: zod.number(),
+      travelMultiplier: zod.number(),
+      subtotal: zod.number(),
+    })
+    .optional(),
 });
 export const ListMySessionsResponse = zod.array(ListMySessionsResponseItem);
 
@@ -747,6 +769,17 @@ export const GetSessionResponse = zod.object({
     score: zod.number(),
     startedAt: zod.coerce.date(),
     finishedAt: zod.coerce.date().optional(),
+    scoreBreakdown: zod
+      .object({
+        checkpointPoints: zod.number(),
+        completionBonus: zod.number(),
+        speedBonus: zod.number(),
+        elapsedSeconds: zod.number(),
+        difficultyMultiplier: zod.number(),
+        travelMultiplier: zod.number(),
+        subtotal: zod.number(),
+      })
+      .optional(),
   }),
   quest: zod.object({
     id: zod.number(),
@@ -864,6 +897,17 @@ export const AbandonSessionResponse = zod.object({
   score: zod.number(),
   startedAt: zod.coerce.date(),
   finishedAt: zod.coerce.date().optional(),
+  scoreBreakdown: zod
+    .object({
+      checkpointPoints: zod.number(),
+      completionBonus: zod.number(),
+      speedBonus: zod.number(),
+      elapsedSeconds: zod.number(),
+      difficultyMultiplier: zod.number(),
+      travelMultiplier: zod.number(),
+      subtotal: zod.number(),
+    })
+    .optional(),
 });
 
 export const LeaderboardTeamsQueryParams = zod.object({
@@ -1196,6 +1240,17 @@ export const GetPublicProfileResponse = zod.object({
       score: zod.number(),
       startedAt: zod.coerce.date(),
       finishedAt: zod.coerce.date().optional(),
+      scoreBreakdown: zod
+        .object({
+          checkpointPoints: zod.number(),
+          completionBonus: zod.number(),
+          speedBonus: zod.number(),
+          elapsedSeconds: zod.number(),
+          difficultyMultiplier: zod.number(),
+          travelMultiplier: zod.number(),
+          subtotal: zod.number(),
+        })
+        .optional(),
     }),
   ),
   rank: zod.number().optional(),

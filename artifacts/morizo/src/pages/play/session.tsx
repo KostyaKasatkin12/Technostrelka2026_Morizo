@@ -117,7 +117,7 @@ export default function PlaySession() {
   };
 
   if (session.status === "completed") {
-    const bd = completionBreakdown;
+    const bd = completionBreakdown ?? session.scoreBreakdown ?? null;
     const formatElapsed = (secs: number) => {
       const m = Math.floor(secs / 60);
       const s = secs % 60;

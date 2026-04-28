@@ -5,6 +5,7 @@
  * MORIZO API — городские квесты
  * OpenAPI spec version: 0.1.0
  */
+import type { ScoreBreakdown } from "./scoreBreakdown";
 import type { SessionMode } from "./sessionMode";
 import type { SessionStatus } from "./sessionStatus";
 import type { SessionTravelMode } from "./sessionTravelMode";
@@ -24,4 +25,5 @@ export interface Session {
   score: number;
   startedAt: Date;
   finishedAt?: Date;
+  scoreBreakdown?: ScoreBreakdown;
 }

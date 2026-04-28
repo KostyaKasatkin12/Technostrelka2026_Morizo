@@ -151,6 +151,16 @@ export const SessionTravelMode = {
   off_road: "off_road",
 } as const;
 
+export interface ScoreBreakdown {
+  checkpointPoints: number;
+  completionBonus: number;
+  speedBonus: number;
+  elapsedSeconds: number;
+  difficultyMultiplier: number;
+  travelMultiplier: number;
+  subtotal: number;
+}
+
 export interface Session {
   id: number;
   questId: number;
@@ -166,6 +176,7 @@ export interface Session {
   score: number;
   startedAt: string;
   finishedAt?: string;
+  scoreBreakdown?: ScoreBreakdown;
 }
 
 export interface PublicProfile {
@@ -545,16 +556,6 @@ export interface StartSessionBody {
 export interface SubmitAnswerBody {
   codeAnswer?: string;
   choiceIndex?: number;
-}
-
-export interface ScoreBreakdown {
-  checkpointPoints: number;
-  completionBonus: number;
-  speedBonus: number;
-  elapsedSeconds: number;
-  difficultyMultiplier: number;
-  travelMultiplier: number;
-  subtotal: number;
 }
 
 export interface AnswerResult {

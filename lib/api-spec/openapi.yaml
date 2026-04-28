@@ -1323,6 +1323,7 @@ components:
         score: { type: integer }
         startedAt: { type: string, format: date-time }
         finishedAt: { type: string, format: date-time }
+        scoreBreakdown: { $ref: "#/components/schemas/ScoreBreakdown" }
 
     SessionAnswer:
       type: object

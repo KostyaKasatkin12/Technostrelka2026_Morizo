@@ -214,6 +214,15 @@ export const playSessionsTable = pgTable(
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     scheduledStartAt: timestamp("scheduled_start_at", { withTimezone: true }),
     lobbyCode: varchar("lobby_code", { length: 16 }),
+    scoreBreakdown: jsonb("score_breakdown").$type<{
+      checkpointPoints: number;
+      completionBonus: number;
+      speedBonus: number;
+      elapsedSeconds: number;
+      difficultyMultiplier: number;
+      travelMultiplier: number;
+      subtotal: number;
+    }>(),
   },
   (t) => ({
     userIdx: index("play_sessions_user_idx").on(t.userId),

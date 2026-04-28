@@ -108,6 +108,7 @@ async function sessionSummary(s: typeof playSessionsTable.$inferSelect) {
     score: s.score,
     startedAt: s.startedAt,
     finishedAt: s.finishedAt ?? undefined,
+    scoreBreakdown: s.scoreBreakdown ?? undefined,
   };
 }
 
@@ -535,6 +536,16 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
 
       const totalScore = Math.round(subtotal * diffMult * travelMult);
 
+      const breakdownToStore = {
+        checkpointPoints: nextScore,
+        completionBonus,
+        speedBonus: spdBonus,
+        elapsedSeconds: Math.round(elapsedSeconds),
+        difficultyMultiplier: Math.round(diffMult * 100) / 100,
+        travelMultiplier: travelMult,
+        subtotal,
+      };
+
       await db
         .update(playSessionsTable)
         .set({
@@ -542,6 +553,7 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
           score: totalScore,
           status: "completed",
           finishedAt,
+          scoreBreakdown: breakdownToStore,
         })
         .where(eq(playSessionsTable.id, s.id));
 
