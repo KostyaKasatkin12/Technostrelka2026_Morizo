@@ -524,6 +524,99 @@ const SEED_QUESTS: SeedQuest[] = [
     ],
   },
   {
+    title: "Стрелка: слияние истории и спорта",
+    description:
+      "Маршрут по Канавинскому берегу: ярмарка, речной вокзал, стадион и место, где сливаются Волга с Окой.",
+    district: "Канавинский",
+    difficulty: 2,
+    durationMin: 80,
+    rules: "Соблюдай правила движения. На территории стадиона — без матча не заходить.",
+    coverUrl:
+      "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200",
+    status: "published",
+    authorEmail: "max@morizo.app",
+    checkpoints: [
+      {
+        name: "Нижегородская ярмарка",
+        task: "В каком году прошла первая Нижегородская ярмарка?",
+        taskType: "choice",
+        choiceOptions: ["1817", "1861", "1896", "1913"],
+        choiceAnswerIndex: 0,
+        lat: 56.3373,
+        lng: 43.9638,
+      },
+      {
+        name: "Речной вокзал",
+        task: "Введи название реки, по которой ходят суда прямо у вокзала.",
+        taskType: "code_word",
+        codeAnswer: "Волга",
+        hint: "Великая русская река.",
+        lat: 56.3418,
+        lng: 43.9543,
+      },
+      {
+        name: "Стадион «Нижний Новгород»",
+        task: "В каком году стадион принял матчи Чемпионата мира по футболу?",
+        taskType: "choice",
+        choiceOptions: ["2014", "2016", "2018", "2022"],
+        choiceAnswerIndex: 2,
+        lat: 56.3418,
+        lng: 43.9557,
+      },
+      {
+        name: "Смотровая Стрелки",
+        task: "Слияние каких двух рек видно со смотровой?",
+        taskType: "code_word",
+        codeAnswer: "Волга и Ока",
+        hint: "Обе реки — великие водные артерии России.",
+        lat: 56.3430,
+        lng: 43.9540,
+      },
+    ],
+  },
+  {
+    title: "Парк Швейцария и Приокский берег",
+    description:
+      "Один из крупнейших городских парков страны. Горнолыжные трассы, смотровые и лесные тропинки над Окой.",
+    district: "Приокский",
+    difficulty: 1,
+    durationMin: 75,
+    rules: "Не сходи с размеченных дорожек. Не оставляй мусор.",
+    coverUrl:
+      "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200",
+    status: "published",
+    authorEmail: "sonya@morizo.app",
+    checkpoints: [
+      {
+        name: "Главный вход парка «Швейцария»",
+        task: "Какой город стоит на противоположном берегу Оки?",
+        taskType: "code_word",
+        codeAnswer: "Бор",
+        hint: "Туда ведёт известная канатная дорога.",
+        lat: 56.2648,
+        lng: 43.9262,
+      },
+      {
+        name: "Смотровая на обрыве",
+        task: "Через какую реку открывается вид со смотровой?",
+        taskType: "choice",
+        choiceOptions: ["Волга", "Ока", "Сура", "Линда"],
+        choiceAnswerIndex: 1,
+        lat: 56.2640,
+        lng: 43.9220,
+      },
+      {
+        name: "Горнолыжный спуск",
+        task: "В какое время года здесь работает горнолыжный склон?",
+        taskType: "choice",
+        choiceOptions: ["Весна", "Лето", "Осень", "Зима"],
+        choiceAnswerIndex: 3,
+        lat: 56.2590,
+        lng: 43.9180,
+      },
+    ],
+  },
+  {
     title: "Ночной квест «Огни Нижнего»",
     description:
       "Подсветка набережных и мостов. Маршрут лучше проходить после заката с компанией.",
@@ -800,19 +893,73 @@ export async function runSeed(): Promise<void> {
     });
   }
 
-  // give some achievements
-  const allUsers = Array.from(userMap.values());
-  for (const uid of allUsers.slice(1, 4)) {
-    await db
-      .insert(achievementsTable)
-      .values({
-        userId: uid,
-        code: "early_bird",
-        name: "Ранняя пташка",
-        description: "Зарегистрировался в первую неделю запуска",
-        icon: "sunrise",
-      })
-      .onConflictDoNothing();
+  // give achievements — 5 distinct badge types distributed across players
+  const achievementDefs: Array<{
+    emails: string[];
+    code: string;
+    name: string;
+    description: string;
+    icon: string;
+    daysAgoEarned: number;
+  }> = [
+    {
+      emails: ["alex@morizo.app", "kira@morizo.app", "max@morizo.app", "sonya@morizo.app", "demid@morizo.app", "polina@morizo.app"],
+      code: "first_quest",
+      name: "Первый квест",
+      description: "Завершил своё первое приключение в городе",
+      icon: "star",
+      daysAgoEarned: 29,
+    },
+    {
+      emails: ["alex@morizo.app", "kira@morizo.app", "max@morizo.app", "sonya@morizo.app"],
+      code: "urbanite",
+      name: "Горожанин",
+      description: "Прошёл три и более квестов",
+      icon: "building",
+      daysAgoEarned: 14,
+    },
+    {
+      emails: ["demid@morizo.app", "polina@morizo.app", "max@morizo.app"],
+      code: "explorer",
+      name: "Исследователь",
+      description: "Побывал в трёх и более районах города",
+      icon: "map",
+      daysAgoEarned: 10,
+    },
+    {
+      emails: ["alex@morizo.app", "kira@morizo.app", "polina@morizo.app"],
+      code: "team_player",
+      name: "Командный игрок",
+      description: "Прошёл квест в составе команды",
+      icon: "users",
+      daysAgoEarned: 6,
+    },
+    {
+      emails: ["alex@morizo.app"],
+      code: "record_holder",
+      name: "Рекордсмен",
+      description: "Набрал наивысший результат среди всех игроков",
+      icon: "trophy",
+      daysAgoEarned: 3,
+    },
+  ];
+  const nowTs = new Date();
+  for (const def of achievementDefs) {
+    for (const email of def.emails) {
+      const uid = userMap.get(email);
+      if (!uid) continue;
+      await db
+        .insert(achievementsTable)
+        .values({
+          userId: uid,
+          code: def.code,
+          name: def.name,
+          description: def.description,
+          icon: def.icon,
+          earnedAt: new Date(nowTs.getTime() - def.daysAgoEarned * 24 * 60 * 60 * 1000),
+        })
+        .onConflictDoNothing();
+    }
   }
 
   // ---------- PLAY SESSIONS ----------
@@ -826,12 +973,12 @@ export async function runSeed(): Promise<void> {
     userId: number;
     teamId?: number | null;
     mode: "solo" | "team";
-    status: "completed";
+    status: "completed" | "abandoned" | "in_progress";
     travelMode: "foot" | "transport" | "public_transport" | "dirt_road" | "off_road";
     currentIndex: number;
     score: number;
     startedAt: Date;
-    finishedAt: Date;
+    finishedAt?: Date | null;
   };
 
   const sessionInserts: PlaySessionInsert[] = [];
@@ -894,6 +1041,40 @@ export async function runSeed(): Promise<void> {
 
   if (sessionInserts.length > 0) {
     await db.insert(playSessionsTable).values(sessionInserts);
+  }
+
+  // add abandoned and in-progress sessions for richer demo history
+  const nonCompletedPlan: Array<{
+    playerEmail: string;
+    questIdx: number;
+    status: "abandoned" | "in_progress";
+    travel: "foot" | "transport" | "public_transport";
+    currentIndex: number;
+    scorePartial: number;
+    daysAgo: number;
+  }> = [
+    { playerEmail: "alex@morizo.app",   questIdx: 7,  status: "abandoned",    travel: "foot",             currentIndex: 1, scorePartial: 60,  daysAgo: 27 },
+    { playerEmail: "sonya@morizo.app",  questIdx: 10, status: "abandoned",    travel: "public_transport", currentIndex: 2, scorePartial: 90,  daysAgo: 21 },
+    { playerEmail: "demid@morizo.app",  questIdx: 11, status: "in_progress",  travel: "foot",             currentIndex: 1, scorePartial: 100, daysAgo: 1  },
+    { playerEmail: "polina@morizo.app", questIdx: 3,  status: "in_progress",  travel: "transport",        currentIndex: 2, scorePartial: 140, daysAgo: 0  },
+  ];
+  for (const plan of nonCompletedPlan) {
+    const quest = publishedQuests[plan.questIdx % publishedQuests.length];
+    if (!quest) continue;
+    const userId = userMap.get(plan.playerEmail);
+    if (!userId) continue;
+    const startedAt = new Date(now.getTime() - plan.daysAgo * 24 * 60 * 60 * 1000);
+    await db.insert(playSessionsTable).values({
+      questId: quest.id,
+      userId,
+      mode: "solo",
+      status: plan.status,
+      travelMode: plan.travel,
+      currentIndex: plan.currentIndex,
+      score: plan.scorePartial,
+      startedAt,
+      finishedAt: null,
+    });
   }
 
   // update user stats
