@@ -1,5 +1,5 @@
 import { useParams, useLocation, Link } from "wouter";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useGetMe,
   useGetQuest,
@@ -23,9 +23,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Plus, Trash2, ArrowLeft, Send } from "lucide-react";
+import {
+  Loader2,
+  Plus,
+  Trash2,
+  ArrowLeft,
+  Send,
+  Search,
+  MapPin,
+} from "lucide-react";
 import { toast } from "sonner";
 import { QuestStatusBadge } from "@/components/quest-status-badge";
+import { loadYandexMaps } from "@/lib/yandex-maps";
+import { QuestMap } from "@/components/quest-map";
 
 export default function QuestEdit() {
   const params = useParams();
@@ -120,6 +130,13 @@ export default function QuestEdit() {
       },
     );
   };
+
+  const routePoints = checkpoints.map((c, i) => ({
+    lat: c.lat,
+    lng: c.lng,
+    name: c.name,
+    index: i,
+  }));
 
   return (
     <div className="container max-w-4xl mx-auto py-8 px-4">
@@ -294,6 +311,21 @@ export default function QuestEdit() {
             )
           }
         />
+
+        {routePoints.length > 0 && (
+          <div className="mt-6 border-2 border-border bg-card p-4">
+            <div className="text-xs font-mono uppercase text-muted-foreground mb-3 flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 text-primary" />
+              Маршрут · {routePoints.length}{" "}
+              {routePoints.length === 1
+                ? "точка"
+                : routePoints.length < 5
+                ? "точки"
+                : "точек"}
+            </div>
+            <QuestMap points={routePoints} height={340} travelMode="foot" />
+          </div>
+        )}
       </section>
     </div>
   );
@@ -336,7 +368,8 @@ function CheckpointCard({
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-bold uppercase truncate">{cp.name}</div>
-          <div className="text-xs text-muted-foreground font-mono truncate">
+          <div className="text-xs text-muted-foreground font-mono truncate flex items-center gap-1">
+            <MapPin className="h-3 w-3" />
             {cp.lat.toFixed(4)}, {cp.lng.toFixed(4)}
           </div>
         </div>
@@ -424,7 +457,7 @@ function CheckpointForm({
   const [hint, setHint] = useState(initial?.hint ?? "");
   const [rules, setRules] = useState(initial?.rules ?? "");
   const [lat, setLat] = useState<number>(initial?.lat ?? 56.3287);
-  const [lng, setLng] = useState<number>(initial?.lng ?? 44.0020);
+  const [lng, setLng] = useState<number>(initial?.lng ?? 44.002);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -515,13 +548,15 @@ function CheckpointForm({
           </div>
           <div>
             <Label className="text-xs font-bold uppercase">
-              Индекс правильного ответа (с 0)
+              Номер правильного ответа (с 1)
             </Label>
             <Input
               type="number"
-              min={0}
-              value={choiceAnswerIndex}
-              onChange={(e) => setChoiceAnswerIndex(Number(e.target.value))}
+              min={1}
+              value={choiceAnswerIndex + 1}
+              onChange={(e) =>
+                setChoiceAnswerIndex(Math.max(0, Number(e.target.value) - 1))
+              }
               className="rounded-none border-2 mt-1"
             />
           </div>
@@ -545,30 +580,21 @@ function CheckpointForm({
           className="rounded-none border-2 mt-1"
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label className="text-xs font-bold uppercase">Широта (lat)</Label>
-          <Input
-            type="number"
-            step="0.0001"
-            value={lat}
-            onChange={(e) => setLat(Number(e.target.value))}
-            required
-            className="rounded-none border-2 mt-1"
-          />
-        </div>
-        <div>
-          <Label className="text-xs font-bold uppercase">Долгота (lng)</Label>
-          <Input
-            type="number"
-            step="0.0001"
-            value={lng}
-            onChange={(e) => setLng(Number(e.target.value))}
-            required
-            className="rounded-none border-2 mt-1"
-          />
-        </div>
+
+      <div>
+        <Label className="text-xs font-bold uppercase mb-2 block">
+          Местоположение точки
+        </Label>
+        <CheckpointPicker
+          lat={lat}
+          lng={lng}
+          onChange={(newLat, newLng) => {
+            setLat(newLat);
+            setLng(newLng);
+          }}
+        />
       </div>
+
       <div className="flex gap-3 pt-2">
         <Button type="submit" className="rounded-none">
           {submitLabel}
@@ -576,5 +602,150 @@ function CheckpointForm({
         {extraActions}
       </div>
     </form>
+  );
+}
+
+function CheckpointPicker({
+  lat,
+  lng,
+  onChange,
+}: {
+  lat: number;
+  lng: number;
+  onChange: (lat: number, lng: number) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<any>(null);
+  const placemarkRef = useRef<any>(null);
+  const ymapsRef = useRef<any>(null);
+  const onChangeRef = useRef(onChange);
+  const initialCoordsRef = useRef<[number, number]>([lat, lng]);
+  const [address, setAddress] = useState("");
+  const [geocoding, setGeocoding] = useState(false);
+  const [mapError, setMapError] = useState(false);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    const [initLat, initLng] = initialCoordsRef.current;
+
+    loadYandexMaps()
+      .then((ymaps) => {
+        if (cancelled || !containerRef.current) return;
+        ymapsRef.current = ymaps;
+
+        const map = new ymaps.Map(
+          containerRef.current,
+          { center: [initLat, initLng], zoom: 15, controls: ["zoomControl"] },
+          { suppressMapOpenBlock: true },
+        );
+        mapRef.current = map;
+
+        const pm = new ymaps.Placemark(
+          [initLat, initLng],
+          { iconCaption: "Точка" },
+          { preset: "islands#redCircleIcon", draggable: true },
+        );
+        placemarkRef.current = pm;
+        map.geoObjects.add(pm);
+
+        pm.events.add("dragend", () => {
+          const coords = pm.geometry.getCoordinates();
+          onChangeRef.current(coords[0], coords[1]);
+        });
+
+        map.events.add("click", (e: any) => {
+          const coords = e.get("coords") as [number, number];
+          pm.geometry.setCoordinates(coords);
+          onChangeRef.current(coords[0], coords[1]);
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setMapError(true);
+      });
+
+    return () => {
+      cancelled = true;
+      if (mapRef.current) {
+        mapRef.current.destroy();
+        mapRef.current = null;
+      }
+    };
+  }, []);
+
+  const runGeocode = async () => {
+    if (!address.trim() || !ymapsRef.current) return;
+    setGeocoding(true);
+    try {
+      const result = await ymapsRef.current.geocode(
+        `Нижний Новгород, ${address}`,
+        { results: 1 },
+      );
+      const obj = result.geoObjects.get(0);
+      if (!obj) {
+        toast.error("Адрес не найден");
+        return;
+      }
+      const coords = obj.geometry.getCoordinates() as [number, number];
+      placemarkRef.current?.geometry.setCoordinates(coords);
+      mapRef.current?.setCenter(coords, 16);
+      onChangeRef.current(coords[0], coords[1]);
+    } catch {
+      toast.error("Ошибка поиска адреса");
+    } finally {
+      setGeocoding(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <Input
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              void runGeocode();
+            }
+          }}
+          placeholder="Введи адрес или название места…"
+          className="rounded-none border-2 flex-1"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={runGeocode}
+          disabled={geocoding || !address.trim()}
+          className="rounded-none border-2 shrink-0"
+        >
+          {geocoding ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Search className="h-4 w-4" />
+          )}
+        </Button>
+      </div>
+
+      {mapError ? (
+        <div className="h-52 border-2 border-destructive bg-destructive/5 flex items-center justify-center text-destructive text-xs font-mono">
+          Карта недоступна
+        </div>
+      ) : (
+        <div
+          ref={containerRef}
+          className="h-52 border-2 border-border w-full"
+          style={{ position: "relative" }}
+        />
+      )}
+
+      <div className="text-[11px] font-mono text-muted-foreground flex items-center gap-1">
+        <MapPin className="h-3 w-3 text-primary" />
+        {lat.toFixed(5)}, {lng.toFixed(5)} · кликни на карту или перетащи метку
+      </div>
+    </div>
   );
 }
