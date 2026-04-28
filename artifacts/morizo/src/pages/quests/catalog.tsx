@@ -2,18 +2,66 @@ import { useListQuests } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { useState } from "react";
-import { Search, MapPin, Clock, Star, Compass } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Clock,
+  Star,
+  Compass,
+  Footprints,
+  Bus,
+  Car,
+  Bike,
+  Mountain,
+  Zap,
+} from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { QuestCatalogSkeleton } from "@/components/skeleton-cards";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
+
+type TravelMode = "foot" | "transport" | "public_transport" | "dirt_road" | "off_road";
+
+const TRAVEL_MODES: {
+  value: TravelMode;
+  label: string;
+  shortLabel: string;
+  bonus: string;
+  multiplier: string;
+  icon: (props: { className?: string }) => JSX.Element;
+}[] = [
+  { value: "foot", label: "Пешком", shortLabel: "Пешком", bonus: "×1.2 к очкам", multiplier: "×1.2", icon: Footprints },
+  { value: "public_transport", label: "Общественный транспорт", shortLabel: "Транспорт", bonus: "×1.0 к очкам", multiplier: "×1.0", icon: Bus },
+  { value: "transport", label: "Личный транспорт", shortLabel: "Авто", bonus: "×0.8 к очкам", multiplier: "×0.8", icon: Car },
+  { value: "dirt_road", label: "По грунтовкам", shortLabel: "Грунтовки", bonus: "×1.3 к очкам", multiplier: "×1.3", icon: Bike },
+  { value: "off_road", label: "Без дорог", shortLabel: "Без дорог", bonus: "×1.5 к очкам", multiplier: "×1.5", icon: Mountain },
+];
+
+const URBAN_MODES: TravelMode[] = ["foot", "public_transport", "transport"];
+
+function deriveBestMode(questId: number, difficulty: number): TravelMode {
+  if (difficulty <= 1) return "public_transport";
+  if (difficulty === 2) return "foot";
+  if (difficulty === 3) return URBAN_MODES[questId % 3];
+  if (difficulty === 4) return "dirt_road";
+  return "off_road";
+}
 
 export default function Catalog() {
   const [search, setSearch] = useState("");
+  const [travelMode, setTravelMode] = useState<TravelMode | null>(null);
   const { data, isLoading } = useListQuests({ search });
+
+  const activeModeInfo = TRAVEL_MODES.find((m) => m.value === travelMode);
+
+  const allItems = data?.items ?? [];
+  const filteredItems = travelMode
+    ? allItems.filter((q) => deriveBestMode(q.id, q.difficulty) === travelMode)
+    : allItems;
 
   return (
     <div className="container max-w-screen-xl mx-auto py-8 px-4">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
           <h1 className="text-4xl font-black uppercase">Квесты</h1>
           <p className="text-muted-foreground font-mono mt-1 text-sm">Выбери маршрут и начинай игру.</p>
@@ -30,12 +78,80 @@ export default function Catalog() {
         </div>
       </div>
 
+      <div className="mb-4">
+        <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">Способ передвижения</p>
+        <div className="flex flex-wrap gap-2">
+          {TRAVEL_MODES.map((mode) => {
+            const Icon = mode.icon;
+            const isActive = travelMode === mode.value;
+            return (
+              <motion.button
+                key={mode.value}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                onClick={() => setTravelMode(isActive ? null : mode.value)}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2 border-2 font-mono text-sm transition-colors",
+                  isActive
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card hover:border-primary/60 text-foreground",
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline">{mode.label}</span>
+                <span className="sm:hidden">{mode.shortLabel}</span>
+                <span
+                  className={cn(
+                    "text-xs font-bold px-1.5 py-0.5 border",
+                    isActive
+                      ? "border-primary-foreground/40 text-primary-foreground bg-primary-foreground/20"
+                      : "border-border text-muted-foreground bg-muted",
+                  )}
+                >
+                  {mode.multiplier}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {activeModeInfo && (
+          <motion.div
+            key="mode-banner"
+            initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+            animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
+            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="border-2 border-primary bg-primary/5 px-4 py-3 flex items-center gap-3 font-mono text-sm">
+              <Zap className="h-4 w-4 text-primary shrink-0" />
+              <span>
+                Показаны квесты, лучше всего подходящие для{" "}
+                <span className="font-bold text-primary">«{activeModeInfo.label}»</span>.
+                Сессии с этим режимом получают{" "}
+                <span className="font-bold text-primary">{activeModeInfo.bonus}</span>.
+              </span>
+              <button
+                onClick={() => setTravelMode(null)}
+                className="ml-auto text-muted-foreground hover:text-foreground transition-colors text-xs uppercase tracking-wider shrink-0"
+              >
+                Сбросить
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {isLoading ? (
         <QuestCatalogSkeleton count={6} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {data?.items?.length ? (
-            data.items.map((quest, i) => (
+          {filteredItems.length ? (
+            filteredItems.map((quest, i) => (
               <Reveal key={quest.id} delay={i * 0.06} className="h-full">
                 <Link href={`/quests/${quest.id}`} className="h-full block">
                   <motion.div
@@ -56,6 +172,13 @@ export default function Catalog() {
                         <Star className="h-3 w-3 fill-primary text-primary" />
                         {quest.difficulty}/5
                       </div>
+
+                      {activeModeInfo && (
+                        <div className="absolute top-4 left-4 bg-primary text-primary-foreground border-2 border-primary px-2 py-1 text-xs font-black uppercase flex items-center gap-1">
+                          <Zap className="h-3 w-3" />
+                          {activeModeInfo.multiplier}
+                        </div>
+                      )}
                     </div>
                     <div className="p-5 flex-1 flex flex-col">
                       <h3 className="text-xl font-black uppercase mb-2 line-clamp-2">{quest.title}</h3>
@@ -80,7 +203,11 @@ export default function Catalog() {
             <div className="col-span-full py-20 text-center border-2 border-dashed border-border bg-card/50">
               <Compass className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
               <h3 className="text-xl font-bold uppercase mb-2">Ничего не найдено</h3>
-              <p className="text-muted-foreground font-mono text-sm">Попробуйте изменить параметры поиска.</p>
+              <p className="text-muted-foreground font-mono text-sm">
+                {travelMode
+                  ? "Нет квестов для выбранного способа передвижения. Попробуйте другой."
+                  : "Попробуйте изменить параметры поиска."}
+              </p>
             </div>
           )}
         </div>
