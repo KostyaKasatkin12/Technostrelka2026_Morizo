@@ -302,6 +302,7 @@ export default function QuestDetail() {
                 index: i,
               }))}
               height={400}
+              travelMode={travelMode}
             />
           </div>
 

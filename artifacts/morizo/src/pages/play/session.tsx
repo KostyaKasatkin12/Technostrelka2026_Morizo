@@ -206,6 +206,7 @@ export default function PlaySession() {
               active: currentCheckpoint?.id === c.id,
             }))}
             height={420}
+            travelMode={session.travelMode}
           />
         </div>
 
