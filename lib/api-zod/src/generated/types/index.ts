@@ -39,6 +39,7 @@ export * from "./createCheckpointBody";
 export * from "./createCheckpointBodyTaskType";
 export * from "./createQuestBody";
 export * from "./createTeamBody";
+export * from "./deleteSession200";
 export * from "./getQuestSessionsParams";
 export * from "./healthStatus";
 export * from "./joinTeamBody";

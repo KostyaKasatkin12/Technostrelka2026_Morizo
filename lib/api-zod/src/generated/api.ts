@@ -802,6 +802,17 @@ export const GetSessionResponse = zod.object({
 });
 
 /**
+ * @summary Delete a play session (owner only)
+ */
+export const DeleteSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteSessionResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
  * @summary Submit answer for current checkpoint
  */
 export const SubmitAnswerParams = zod.object({

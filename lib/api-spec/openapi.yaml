@@ -442,6 +442,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SessionDetail" }
+    delete:
+      operationId: deleteSession
+      summary: Delete a play session (owner only)
+      tags: [sessions]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean }
 
   /sessions/{id}/answer:
     post:

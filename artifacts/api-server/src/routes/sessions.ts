@@ -344,6 +344,40 @@ router.get("/sessions/mine", async (req, res): Promise<void> => {
   res.json(out);
 });
 
+router.delete("/sessions/:id", async (req, res): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ error: "Не авторизован" });
+    return;
+  }
+  const params = GetSessionParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [s] = await db
+    .select()
+    .from(playSessionsTable)
+    .where(eq(playSessionsTable.id, params.data.id))
+    .limit(1);
+  if (!s) {
+    res.status(404).json({ error: "Сессия не найдена" });
+    return;
+  }
+  if (s.userId !== req.user.id) {
+    res.status(403).json({ error: "Нет прав на эту сессию" });
+    return;
+  }
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(sessionAnswersTable)
+      .where(eq(sessionAnswersTable.sessionId, s.id));
+    await tx
+      .delete(playSessionsTable)
+      .where(eq(playSessionsTable.id, s.id));
+  });
+  res.json({ ok: true });
+});
+
 router.get("/sessions/:id", async (req, res): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ error: "Не авторизован" });

@@ -741,6 +741,10 @@ export type GetQuestSessionsParams = {
   limit?: number;
 };
 
+export type DeleteSession200 = {
+  ok: boolean;
+};
+
 export type LeaderboardTeamsParams = {
   period?: LeaderboardTeamsPeriod;
 };

@@ -1,8 +1,23 @@
-import { useGetMe, useListMySessions } from "@workspace/api-client-react";
+import {
+  useGetMe,
+  useListMySessions,
+  useDeleteSession,
+  getListMySessionsQueryKey,
+  type ListMySessionsQueryResult,
+} from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
-import { useEffect } from "react";
-import { Loader2, Play, MapPin, Trophy, Clock, Navigation2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Loader2,
+  Play,
+  MapPin,
+  Trophy,
+  Clock,
+  Navigation2,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 
 const STATUS_LABELS: Record<string, string> = {
   in_progress: "В процессе",
@@ -33,13 +48,39 @@ function formatDuration(startedAt: string, finishedAt: string): string {
 export default function Sessions() {
   const [, setLocation] = useLocation();
   const { data: me, isLoading: meLoading } = useGetMe();
+  const queryKey = getListMySessionsQueryKey();
   const { data, isLoading } = useListMySessions({
     query: { enabled: !!me?.user },
   });
+  const queryClient = useQueryClient();
+  const { mutate: deleteSession } = useDeleteSession();
+  const [confirmId, setConfirmId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!meLoading && !me?.user) setLocation("/login");
   }, [me, meLoading, setLocation]);
+
+  function handleDelete(id: number) {
+    setConfirmId(null);
+
+    const previous = queryClient.getQueryData<ListMySessionsQueryResult>(queryKey);
+
+    queryClient.setQueryData<ListMySessionsQueryResult>(queryKey, (old) =>
+      old ? old.filter((s) => s.id !== id) : old,
+    );
+
+    deleteSession(
+      { id },
+      {
+        onError: () => {
+          queryClient.setQueryData(queryKey, previous);
+        },
+        onSettled: () => {
+          queryClient.invalidateQueries({ queryKey });
+        },
+      },
+    );
+  }
 
   if (isLoading || !data) {
     return (
@@ -64,7 +105,7 @@ export default function Sessions() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.map((s: any) => (
+          {data.map((s) => (
             <div
               key={s.id}
               className="border-2 border-border bg-card p-4 flex flex-col gap-3"
@@ -80,17 +121,47 @@ export default function Sessions() {
                     <MapPin className="h-3 w-3" /> {s.questCity}
                   </p>
                 </div>
-                <span
-                  className={`text-xs font-bold uppercase border px-2 py-0.5 ${
-                    s.status === "in_progress"
-                      ? "border-primary text-primary bg-primary/10"
-                      : s.status === "completed"
-                      ? "border-secondary text-secondary bg-secondary/10"
-                      : "border-border text-muted-foreground"
-                  }`}
-                >
-                  {STATUS_LABELS[s.status]}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`text-xs font-bold uppercase border px-2 py-0.5 ${
+                      s.status === "in_progress"
+                        ? "border-primary text-primary bg-primary/10"
+                        : s.status === "completed"
+                          ? "border-secondary text-secondary bg-secondary/10"
+                          : "border-border text-muted-foreground"
+                    }`}
+                  >
+                    {STATUS_LABELS[s.status]}
+                  </span>
+                  {confirmId === s.id ? (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="rounded-none h-7 px-2 text-xs"
+                        onClick={() => handleDelete(s.id)}
+                      >
+                        Удалить
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="rounded-none h-7 px-2 text-xs"
+                        onClick={() => setConfirmId(null)}
+                      >
+                        Отмена
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      className="text-muted-foreground hover:text-destructive transition-colors p-1"
+                      title="Удалить прохождение"
+                      onClick={() => setConfirmId(s.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-mono">
