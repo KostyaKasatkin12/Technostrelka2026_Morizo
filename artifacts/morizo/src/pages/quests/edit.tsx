@@ -624,7 +624,12 @@ function CheckpointForm({
   );
 }
 
-type AddressSuggestion = { displayName: string; value: string };
+type AddressSuggestion = {
+  displayName: string;
+  value: string;
+  lat: number;
+  lng: number;
+};
 
 function CheckpointPicker({
   lat,
@@ -648,7 +653,6 @@ function CheckpointPicker({
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [loadingSuggest, setLoadingSuggest] = useState(false);
-  const [geocoding, setGeocoding] = useState(false);
   const [mapError, setMapError] = useState(false);
 
   useEffect(() => {
@@ -717,17 +721,35 @@ function CheckpointPicker({
   }, []);
 
   function fetchSuggestions(query: string) {
-    if (!ymapsRef.current?.suggest || !query.trim()) {
+    if (!ymapsRef.current?.geocode || !query.trim()) {
       setSuggestions([]);
       setSuggestOpen(false);
       return;
     }
     setLoadingSuggest(true);
     ymapsRef.current
-      .suggest(query, { results: 6 })
-      .then((items: AddressSuggestion[]) => {
-        setSuggestions(items ?? []);
-        setSuggestOpen((items ?? []).length > 0);
+      .geocode(query, {
+        results: 6,
+        boundedBy: [
+          [56.1, 43.7],
+          [56.5, 44.3],
+        ],
+        strictBounds: false,
+      })
+      .then((result: any) => {
+        const count: number = result.geoObjects.getLength();
+        const items: AddressSuggestion[] = [];
+        for (let i = 0; i < count; i++) {
+          const obj = result.geoObjects.get(i);
+          const coords = obj.geometry.getCoordinates() as [number, number];
+          const text: string =
+            obj.properties.get("text") ||
+            obj.properties.get("name") ||
+            query;
+          items.push({ displayName: text, value: text, lat: coords[0], lng: coords[1] });
+        }
+        setSuggestions(items);
+        setSuggestOpen(items.length > 0);
         setLoadingSuggest(false);
       })
       .catch(() => {
@@ -739,27 +761,16 @@ function CheckpointPicker({
   function handleAddressChange(v: string) {
     setAddress(v);
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
-    debounceRef.current = window.setTimeout(() => fetchSuggestions(v), 250);
+    debounceRef.current = window.setTimeout(() => fetchSuggestions(v), 400);
   }
 
-  async function pickSuggestion(s: AddressSuggestion) {
+  function pickSuggestion(s: AddressSuggestion) {
     setSuggestOpen(false);
     setAddress(s.value);
-    if (!ymapsRef.current) return;
-    setGeocoding(true);
-    try {
-      const result = await ymapsRef.current.geocode(s.value, { results: 1 });
-      const obj = result.geoObjects.get(0);
-      if (!obj) return;
-      const coords = obj.geometry.getCoordinates() as [number, number];
-      placemarkRef.current?.geometry.setCoordinates(coords);
-      mapRef.current?.setCenter(coords, 16);
-      onChangeRef.current(coords[0], coords[1]);
-    } catch {
-      toast.error("Ошибка геокодирования");
-    } finally {
-      setGeocoding(false);
-    }
+    const coords: [number, number] = [s.lat, s.lng];
+    placemarkRef.current?.geometry.setCoordinates(coords);
+    mapRef.current?.setCenter(coords, 16);
+    onChangeRef.current(s.lat, s.lng);
   }
 
   return (
@@ -775,7 +786,7 @@ function CheckpointPicker({
             placeholder="Начни вводить адрес или место…"
             className="rounded-none border-2 pr-8"
           />
-          {(loadingSuggest || geocoding) && (
+          {loadingSuggest && (
             <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
           )}
         </div>
@@ -786,7 +797,7 @@ function CheckpointPicker({
               <button
                 key={s.value}
                 type="button"
-                onClick={() => void pickSuggestion(s)}
+                onClick={() => pickSuggestion(s)}
                 className="w-full text-left px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground flex items-start gap-2 border-b border-border/50 last:border-b-0"
               >
                 <MapPin className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
