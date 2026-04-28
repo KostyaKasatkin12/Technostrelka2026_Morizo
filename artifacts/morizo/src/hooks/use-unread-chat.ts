@@ -39,21 +39,22 @@ export function useUnreadChat(myUserId: number | null | undefined) {
     }
 
     // Detect new messages
-    const newMessages: Array<{ channelTitle: string; body: string }> = [];
+    const newMessages: Array<{ sender: string; body: string }> = [];
     channels.forEach((c) => {
       const lm = c.lastMessage;
       if (!lm) return;
       const prevId = seenRef.current.get(c.id);
       if (lm.id !== prevId && lm.userId !== myUserId) {
+        const preview = lm.body
+          ? lm.body.slice(0, 80)
+          : lm.attachment?.kind === "quest_link"
+            ? "📍 Поделился квестом"
+            : lm.attachment?.kind === "team_invite"
+              ? "👥 Приглашение в команду"
+              : "Новое сообщение";
         newMessages.push({
-          channelTitle: c.title,
-          body: lm.body
-            ? lm.body.slice(0, 80)
-            : lm.attachment?.kind === "quest_link"
-              ? "📍 Поделился квестом"
-              : lm.attachment?.kind === "team_invite"
-                ? "👥 Приглашение в команду"
-                : "Новое сообщение",
+          sender: lm.authorNickname ?? c.title,
+          body: preview,
         });
       }
       seenRef.current.set(c.id, lm.id);
@@ -66,9 +67,9 @@ export function useUnreadChat(myUserId: number | null | undefined) {
       typeof Notification !== "undefined" &&
       Notification.permission === "granted"
     ) {
-      newMessages.forEach(({ channelTitle, body }) => {
+      newMessages.forEach(({ sender, body }) => {
         try {
-          new Notification(`MORIZO — ${channelTitle}`, { body });
+          new Notification(sender, { body, tag: "morizo-chat" });
         } catch {
           // Notification constructor can throw in some contexts — ignore
         }
