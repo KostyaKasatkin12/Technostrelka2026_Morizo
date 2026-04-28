@@ -1,7 +1,7 @@
 import { useGetMe, useListMySessions } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { useEffect } from "react";
-import { Loader2, Play, MapPin, Trophy, Flag } from "lucide-react";
+import { Loader2, Play, MapPin, Trophy, Clock, Navigation2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -9,6 +9,26 @@ const STATUS_LABELS: Record<string, string> = {
   completed: "Завершён",
   abandoned: "Брошен",
 };
+
+const TRAVEL_MODE_LABELS: Record<string, string> = {
+  foot: "Пешком",
+  public_transport: "Общ. транспорт",
+  transport: "Транспорт",
+  dirt_road: "Грунтовка",
+  off_road: "Бездорожье",
+};
+
+function formatDuration(startedAt: string, finishedAt: string): string {
+  const ms = new Date(finishedAt).getTime() - new Date(startedAt).getTime();
+  if (ms <= 0) return "—";
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return `${hours} ч ${minutes} мин`;
+  if (minutes > 0) return `${minutes} мин ${seconds} с`;
+  return `${seconds} с`;
+}
 
 export default function Sessions() {
   const [, setLocation] = useLocation();
@@ -73,13 +93,25 @@ export default function Sessions() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 text-sm font-mono">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-mono">
                 <span className="flex items-center gap-1">
                   <Trophy className="h-4 w-4 text-primary" /> {s.score} очков
                 </span>
                 <span className="text-muted-foreground">
                   {s.mode === "team" ? "Команда" : "Соло"}
                 </span>
+                {s.travelMode && (
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <Navigation2 className="h-3.5 w-3.5" />
+                    {TRAVEL_MODE_LABELS[s.travelMode] ?? s.travelMode}
+                  </span>
+                )}
+                {s.status === "completed" && s.finishedAt && s.startedAt && (
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" />
+                    {formatDuration(s.startedAt, s.finishedAt)}
+                  </span>
+                )}
               </div>
 
               {s.status === "in_progress" ? (
