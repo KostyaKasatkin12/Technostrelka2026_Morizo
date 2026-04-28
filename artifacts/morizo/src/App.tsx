@@ -28,6 +28,9 @@ import Achievements from "@/pages/achievements";
 import Moderation from "@/pages/moderation";
 import AdminPanel from "@/pages/admin";
 import ChatPage from "@/pages/chat";
+import GamesPage from "@/pages/games/index";
+import CityQuiz from "@/pages/games/quiz";
+import FeedPage from "@/pages/wall/feed";
 
 function describeError(err: unknown): string {
   if (!err) return "Неизвестная ошибка";
@@ -119,6 +122,9 @@ function Router() {
         <Route path="/chat/:id" component={ChatPage} />
         <Route path="/moderation" component={Moderation} />
         <Route path="/admin" component={AdminPanel} />
+        <Route path="/games" component={GamesPage} />
+        <Route path="/games/city-quiz" component={CityQuiz} />
+        <Route path="/feed" component={FeedPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

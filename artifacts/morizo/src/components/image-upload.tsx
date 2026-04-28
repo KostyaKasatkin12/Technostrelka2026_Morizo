@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Upload, X } from "lucide-react";
+import { Loader2, Upload, X, Crop } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CropModal } from "@/components/crop-modal";
 
 export function ImageUpload({
   value,
@@ -9,38 +10,34 @@ export function ImageUpload({
   label = "Загрузить изображение",
   hint = "JPG, PNG или WEBP, до 5 МБ",
   height = 180,
+  aspect = 1,
+  enableCrop = false,
 }: {
   value?: string | null;
   onChange: (url: string | null) => void;
   label?: string;
   hint?: string;
   height?: number;
+  aspect?: number;
+  enableCrop?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [cropOpen, setCropOpen] = useState(false);
 
-  async function handleFile(file: File) {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Файл больше 5 МБ. Сожмите изображение и попробуйте снова.");
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast.error("Поддерживаются только JPG, PNG и WEBP.");
-      return;
-    }
+  async function uploadBlob(blob: Blob) {
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", blob, "image.jpg");
       const res = await fetch("/api/uploads/image", {
         method: "POST",
         body: fd,
         credentials: "include",
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.message ?? "Не удалось загрузить");
-      }
+      if (!res.ok) throw new Error(data?.message ?? "Не удалось загрузить");
       onChange(data.url);
       toast.success("Файл загружен");
     } catch (e: unknown) {
@@ -52,8 +49,42 @@ export function ImageUpload({
     }
   }
 
+  async function handleFile(file: File) {
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Файл больше 5 МБ. Сожмите изображение и попробуйте снова.");
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Поддерживаются только JPG, PNG и WEBP.");
+      return;
+    }
+    if (enableCrop) {
+      const url = URL.createObjectURL(file);
+      setCropSrc(url);
+      setCropOpen(true);
+      return;
+    }
+    await uploadBlob(file);
+  }
+
+  const handleCrop = async (blob: Blob) => {
+    setCropOpen(false);
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+    await uploadBlob(blob);
+  };
+
   return (
     <div className="space-y-2">
+      {cropSrc && (
+        <CropModal
+          src={cropSrc}
+          aspect={aspect}
+          open={cropOpen}
+          onClose={() => { setCropOpen(false); if (cropSrc) URL.revokeObjectURL(cropSrc); setCropSrc(null); }}
+          onCrop={handleCrop}
+        />
+      )}
       <input
         ref={inputRef}
         type="file"

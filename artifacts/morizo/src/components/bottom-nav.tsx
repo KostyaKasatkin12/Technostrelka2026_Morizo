@@ -1,11 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { Compass, Map, Trophy, MessageSquare, Plus } from "lucide-react";
+import { Compass, Gamepad2, Trophy, MessageSquare, Rss } from "lucide-react";
 import { motion } from "framer-motion";
 
 const NAV = [
   { href: "/quests", label: "Квесты", icon: Compass },
-  { href: "/teams", label: "Команды", icon: Map },
-  { href: "/quests/new", label: "Создать", icon: Plus, highlight: true },
+  { href: "/games", label: "Игры", icon: Gamepad2 },
+  { href: "/feed", label: "Лента", icon: Rss },
   { href: "/chat", label: "Чат", icon: MessageSquare },
   { href: "/leaderboard", label: "Топ", icon: Trophy },
 ];
@@ -29,26 +29,6 @@ export function BottomNav({ authed }: { authed: boolean }) {
           const active =
             location === item.href ||
             (item.href !== "/" && location.startsWith(item.href));
-          if (item.highlight) {
-            return (
-              <li key={item.href} className="flex justify-center">
-                <Link
-                  href={item.href}
-                  className="-mt-5 flex flex-col items-center justify-center"
-                >
-                  <motion.div
-                    whileTap={{ scale: 0.92 }}
-                    className="h-14 w-14 bg-primary text-primary-foreground border-2 border-background flex items-center justify-center shadow-[3px_3px_0px_0px_hsl(var(--secondary))]"
-                  >
-                    <item.icon className="h-7 w-7" />
-                  </motion.div>
-                  <span className="text-[9px] font-mono font-bold uppercase mt-0.5 text-primary">
-                    {item.label}
-                  </span>
-                </Link>
-              </li>
-            );
-          }
           return (
             <li key={item.href}>
               <Link

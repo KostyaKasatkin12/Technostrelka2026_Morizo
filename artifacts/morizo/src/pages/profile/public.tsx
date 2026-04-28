@@ -1,6 +1,7 @@
 import { useRoute, Link } from "wouter";
-import { useGetPublicProfile } from "@workspace/api-client-react";
+import { useGetPublicProfile, useGetMe } from "@workspace/api-client-react";
 import { motion } from "framer-motion";
+import { ProfileWall } from "@/components/profile-wall";
 import {
   Trophy,
   Compass,
@@ -17,6 +18,7 @@ import { UserAvatar } from "@/components/avatar";
 export default function PublicProfile() {
   const [, params] = useRoute("/u/:userId");
   const userId = Number(params?.userId ?? 0);
+  const { data: me } = useGetMe();
   const { data, isLoading, error } = useGetPublicProfile(userId, {
     query: { enabled: userId > 0 },
   });
@@ -188,6 +190,13 @@ export default function PublicProfile() {
                 ))}
               </ul>
             )}
+          </div>
+
+          <div className="border-2 border-border bg-card p-5">
+            <h2 className="font-black uppercase mb-4 flex items-center gap-2">
+              <span className="text-primary">▪</span> Стена
+            </h2>
+            <ProfileWall userId={userId} currentUserId={me?.user?.id} />
           </div>
         </div>
       </div>

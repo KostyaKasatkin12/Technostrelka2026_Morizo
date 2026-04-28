@@ -60,7 +60,8 @@ import { toast } from "sonner";
 import { ImageUpload } from "@/components/image-upload";
 import { CityAutocomplete } from "@/components/city-autocomplete";
 import { InlineLoader } from "@/components/loading-screen";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, Newspaper } from "lucide-react";
+import { ProfileWall } from "@/components/profile-wall";
 
 // Lazy-load heavy 3D human bundle
 const AvatarHuman = lazy(() =>
@@ -365,6 +366,8 @@ export default function Profile() {
                             label="Загрузить аватар"
                             hint="Квадратное фото, до 5 МБ"
                             height={140}
+                            enableCrop
+                            aspect={1}
                           />
                         </div>
                       </div>
@@ -483,15 +486,22 @@ export default function Profile() {
           ))}
         </div>
 
-        {/* Tabs: Activity / 3D Avatar */}
+        {/* Tabs: Activity / 3D Avatar / Wall */}
         <Tabs defaultValue="activity" className="mt-6">
-          <TabsList className="rounded-none border-2 border-border bg-card p-1 h-auto">
+          <TabsList className="rounded-none border-2 border-border bg-card p-1 h-auto flex-wrap gap-1">
             <TabsTrigger
               value="activity"
               className="rounded-none font-bold uppercase font-mono data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <TrendingUp className="h-4 w-4 mr-2" />
               Активность
+            </TabsTrigger>
+            <TabsTrigger
+              value="wall"
+              className="rounded-none font-bold uppercase font-mono data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              <Newspaper className="h-4 w-4 mr-2" />
+              Стена
             </TabsTrigger>
             <TabsTrigger
               value="avatar3d"
@@ -611,6 +621,10 @@ export default function Profile() {
                 )}
               </motion.div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="wall" className="mt-4">
+            <ProfileWall userId={user.id} currentUserId={user.id} />
           </TabsContent>
 
           <TabsContent value="avatar3d" className="mt-4">

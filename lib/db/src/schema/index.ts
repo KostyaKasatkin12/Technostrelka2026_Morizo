@@ -71,12 +71,14 @@ export const usersTable = pgTable(
       .$type<string[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    googleId: varchar("google_id", { length: 255 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (t) => ({
     emailIdx: uniqueIndex("users_email_idx").on(t.email),
+    googleIdx: index("users_google_idx").on(t.googleId),
   }),
 );
 
@@ -398,6 +400,82 @@ export const chatMessagesTable = pgTable(
   }),
 );
 
+export const wallPostsTable = pgTable(
+  "wall_posts",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    imageUrl: text("image_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    userIdx: index("wall_posts_user_idx").on(t.userId),
+    timeIdx: index("wall_posts_time_idx").on(t.createdAt),
+  }),
+);
+
+export const wallReactionsTable = pgTable(
+  "wall_reactions",
+  {
+    id: serial("id").primaryKey(),
+    postId: integer("post_id")
+      .notNull()
+      .references(() => wallPostsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    emoji: varchar("emoji", { length: 8 }).notNull(),
+  },
+  (t) => ({
+    uniqReaction: uniqueIndex("wall_reactions_unique").on(t.postId, t.userId, t.emoji),
+    postIdx: index("wall_reactions_post_idx").on(t.postId),
+  }),
+);
+
+export const wallCommentsTable = pgTable(
+  "wall_comments",
+  {
+    id: serial("id").primaryKey(),
+    postId: integer("post_id")
+      .notNull()
+      .references(() => wallPostsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    postIdx: index("wall_comments_post_idx").on(t.postId),
+  }),
+);
+
+export const miniGameScoresTable = pgTable(
+  "mini_game_scores",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    gameId: varchar("game_id", { length: 32 }).notNull(),
+    score: integer("score").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    userGameIdx: index("mini_game_scores_user_game_idx").on(t.userId, t.gameId),
+    gameScoreIdx: index("mini_game_scores_game_score_idx").on(t.gameId, t.score),
+  }),
+);
+
 export type User = typeof usersTable.$inferSelect;
 export type Quest = typeof questsTable.$inferSelect;
 export type Checkpoint = typeof checkpointsTable.$inferSelect;
@@ -409,3 +487,7 @@ export type Achievement = typeof achievementsTable.$inferSelect;
 export type ChatChannel = typeof chatChannelsTable.$inferSelect;
 export type ChatMember = typeof chatMembersTable.$inferSelect;
 export type ChatMessage = typeof chatMessagesTable.$inferSelect;
+export type WallPost = typeof wallPostsTable.$inferSelect;
+export type WallReaction = typeof wallReactionsTable.$inferSelect;
+export type WallComment = typeof wallCommentsTable.$inferSelect;
+export type MiniGameScore = typeof miniGameScoresTable.$inferSelect;

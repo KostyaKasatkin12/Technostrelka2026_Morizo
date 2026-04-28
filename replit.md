@@ -61,6 +61,15 @@ MORIZO — Russian-language full-stack web app for urban quests aimed at teens 1
 - Players (e.g. `alex@morizo.app`, `kira@morizo.app`, `max@morizo.app`, …) / `demo123`
 - Teams seeded with codes `MORIZO1`, `MORIZO2`, `MORIZO3`
 
+## v3.2 features (April 2026)
+
+- **Google OAuth** — `GET /api/auth/google` + `/api/auth/google/callback` in `auth.ts`. No passport.js — pure fetch to Google's token endpoint, ID token JWT decoded manually. For Google-only users, a random bcrypt hash is stored as password placeholder. New `googleId` column on `usersTable`. "Войти через Google" button on login + register pages.
+- **Mini-games** — `/games` lobby page + "Городской Квиз" game (`/games/city-quiz`): 10 random questions from a pool of 15 about Russian cities & street culture, 12s timer, speed bonus. Leaderboard with real players. Scores persisted to `miniGameScoresTable`, converted to profile points (1/5 ratio). API: `POST /api/minigames/:gameId/scores`, `GET /api/minigames/:gameId/leaderboard`, `GET /api/minigames/me`. "Городской Скаут" coming soon.
+- **Profile Wall** — `wallPostsTable` + `wallReactionsTable` + `wallCommentsTable` (DB). Full wall API in `routes/wall.ts`: get/create/delete posts, emoji reactions (toggle), comments CRUD, `/api/wall/feed` (latest posts from all users). `ProfileWall` React component with post composer (text + image), 6 emoji reactions, collapsible comments with avatars. "Стена" tab on own profile + public profiles. `/feed` news feed page.
+- **Image Crop** — `CropModal` component built on HTML Canvas. Supports drag-to-pan + zoom buttons + grid overlay. Integrated into `ImageUpload` via `enableCrop` + `aspect` props. Avatar upload now shows crop dialog before uploading.
+- **3D human model fix** — camera moved from `[0, 0.6, 3.4]`/fov38 to `[0, 0.05, 2.9]`/fov42 + group offset to `-0.88` so the full figure (feet to head) fits in frame. Added neck mesh. Added purple accent point light.
+- **Navigation** — "Игры" (Gamepad2) and "Лента" (Rss) added to desktop nav, bottom nav (replaced Plus/create button with Games + Feed).
+
 ## Implemented features
 
 - Email/password auth, profile (nickname, ageGroup, bio, bannerUrl, city), session cookies

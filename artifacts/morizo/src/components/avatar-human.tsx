@@ -61,7 +61,13 @@ function Body({
   const jacketEquipped = !!equipped.jacket;
 
   return (
-    <group ref={group} position={[0, -0.7, 0]}>
+    <group ref={group} position={[0, -0.88, 0]}>
+      {/* Neck */}
+      <mesh position={[0, 1.27, 0]} castShadow>
+        <cylinderGeometry args={[0.09, 0.11, 0.2, 16]} />
+        <meshStandardMaterial color={SKIN_COLOR} roughness={0.6} />
+      </mesh>
+
       {/* Head */}
       <mesh position={[0, 1.55, 0]} castShadow>
         <sphereGeometry args={[0.32, 32, 32]} />
@@ -269,35 +275,36 @@ export function AvatarHuman({
         }
       >
         <Canvas
-          camera={{ position: [0, 0.6, 3.4], fov: 38 }}
+          camera={{ position: [0, 0.05, 2.9], fov: 42 }}
           dpr={[1, 1.6]}
           gl={{ alpha: true }}
           shadows
         >
-          <ambientLight intensity={0.6} />
+          <ambientLight intensity={0.7} />
           <directionalLight
             position={[3, 5, 4]}
-            intensity={1.1}
+            intensity={1.2}
             castShadow
             shadow-mapSize={[1024, 1024]}
           />
-          <pointLight position={[-3, 2, -2]} color="#a3e635" intensity={0.6} />
+          <pointLight position={[-3, 2, -2]} color="#a3e635" intensity={0.5} />
+          <pointLight position={[2, -1, 2]} color="#7c3aed" intensity={0.3} />
           <Suspense fallback={null}>
             <Environment preset="city" />
             <Body equipped={cfg} items={items} bobbing={bobbing} />
             <ContactShadows
-              position={[0, -0.78, 0]}
-              opacity={0.5}
-              scale={5}
-              blur={2.4}
+              position={[0, -0.96, 0]}
+              opacity={0.55}
+              scale={4}
+              blur={2}
               far={3}
             />
           </Suspense>
           <OrbitControls
             enablePan={false}
             enableZoom={false}
-            minPolarAngle={Math.PI / 3}
-            maxPolarAngle={Math.PI / 1.6}
+            minPolarAngle={Math.PI / 3.5}
+            maxPolarAngle={Math.PI / 1.7}
           />
         </Canvas>
       </ThreeErrorBoundary>

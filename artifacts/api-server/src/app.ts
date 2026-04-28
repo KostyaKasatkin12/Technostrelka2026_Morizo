@@ -20,6 +20,8 @@ import uploadsRouter from "./routes/uploads.ts";
 import shopRouter from "./routes/shop.ts";
 import reportsRouter from "./routes/reports.ts";
 import notificationsRouter from "./routes/notifications.ts";
+import wallRouter from "./routes/wall.ts";
+import minigamesRouter from "./routes/minigames.ts";
 
 export function buildApiApp(): Express {
   const app = express();
@@ -59,6 +61,8 @@ export function buildApiApp(): Express {
   app.use(shopRouter);
   app.use(reportsRouter);
   app.use(notificationsRouter);
+  app.use(wallRouter);
+  app.use(minigamesRouter);
 
   app.use((req: Request, res: Response): void => {
     res.status(404).json({ error: "Маршрут не найден", path: req.path });
