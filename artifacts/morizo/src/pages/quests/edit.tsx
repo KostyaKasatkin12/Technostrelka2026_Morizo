@@ -430,6 +430,8 @@ function NewCheckpoint({ onCreate }: { onCreate: (data: CpInput) => void }) {
   );
 }
 
+const CP_NAME_MIN = 20;
+
 function CheckpointForm({
   initial,
   submitLabel,
@@ -491,8 +493,18 @@ function CheckpointForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
+            minLength={CP_NAME_MIN}
             className="rounded-none border-2 mt-1"
           />
+          <span
+            className={`text-[11px] font-mono tabular-nums mt-1 block ${
+              name.length < CP_NAME_MIN ? "text-destructive" : "text-muted-foreground"
+            }`}
+          >
+            {name.length < CP_NAME_MIN
+              ? `Нужно ещё ${CP_NAME_MIN - name.length} симв. (${name.length} / ${CP_NAME_MIN})`
+              : `${name.length} симв.`}
+          </span>
         </div>
         <div>
           <Label className="text-xs font-bold uppercase">Тип задания</Label>
