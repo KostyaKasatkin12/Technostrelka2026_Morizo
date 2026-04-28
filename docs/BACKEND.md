@@ -76,7 +76,7 @@ Authentication is implemented with a **custom database-backed session table** (`
 
 ### Google OAuth
 
-Available when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` env vars are set. Uses `passport-google-oauth20`. After successful OAuth callback the same `createSession` + `setSessionCookie` flow is used.
+Available when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` env vars are set. The flow is implemented manually (no Passport library): the `/auth/google` handler redirects the browser to Google's OAuth consent screen, and the `/auth/google/callback` handler exchanges the code for a token via `fetch("https://oauth2.googleapis.com/token")`. After verifying the ID token payload and upserting the user, the same `createSession` + `setSessionCookie` flow is used as for password login.
 
 ---
 
@@ -98,6 +98,8 @@ Role is stored in `users.role` (Postgres enum: `"player" | "moderator"`).
 | `requireAuth` | `lib/auth.ts` | Returns `401` if no valid session |
 | `requireModerator` | `lib/auth.ts` | Returns `401` if no session, `403` if role ≠ moderator |
 
+> **Note:** authorization is not uniformly middleware-based. Many route handlers perform inline `if (!req.user)` checks and return custom error shapes. `routes/admin.ts` uses a local `requireAdmin` helper function (defined in the same file) rather than the shared `requireModerator` middleware; the behaviour is equivalent but the error shape may differ slightly.
+
 ---
 
 ## REST API — endpoint reference
@@ -112,7 +114,7 @@ All paths below are relative to the `/api` prefix.
 | POST | `/auth/login` | — | Login; sets `morizo_sid` cookie |
 | POST | `/auth/logout` | Session | Destroy session and clear cookie |
 | GET | `/auth/me` | — | `{ user }` if logged in, `{ user: null }` otherwise |
-| GET | `/auth/google/status` | — | `{ configured: bool }` — whether Google OAuth is set up |
+| GET | `/auth/google/status` | — | `{ enabled: bool }` — whether Google OAuth is configured |
 | GET | `/auth/google` | — | Redirect to Google OAuth consent screen |
 | GET | `/auth/google/callback` | — | OAuth callback; sets session cookie |
 
@@ -281,7 +283,7 @@ Values are set by the quest author via the Yandex Maps picker in the editor (cli
 
 ### Near-me filtering
 
-The "near me" catalogue filter runs entirely on the **frontend** (`artifacts/morizo/src/`). The browser requests the user's geolocation via the Web Geolocation API, then filters the fetched quest list using a **Haversine formula** in TypeScript. The server has no dedicated near-me endpoint; it returns the full paginated catalogue which the client further filters.
+There is no dedicated server-side near-me endpoint. The server returns the full paginated catalogue via `GET /api/quests`. A client-side near-me distance filter is planned (see task backlog) and will use the browser's Web Geolocation API combined with a Haversine formula in TypeScript to rank results by proximity. The city-centre fallback coordinate is already defined as a constant in `artifacts/morizo/src/lib/yandex-maps.ts`: **56.3269° N, 44.0075° E**.
 
 ---
 
