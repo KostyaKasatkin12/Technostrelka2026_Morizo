@@ -520,12 +520,6 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
       message = "Верно! Двигаемся к следующей точке.";
     }
   } else {
-    if (s.status === "started") {
-      await db
-        .update(playSessionsTable)
-        .set({ status: "in_progress" })
-        .where(eq(playSessionsTable.id, s.id));
-    }
     message = "Ответ неверный. Подсказка может помочь — попробуй ещё раз.";
   }
 

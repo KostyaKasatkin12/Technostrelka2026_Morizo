@@ -55,7 +55,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const TRAVEL_MODES = [
+const TRAVEL_MODES: { value: "foot" | "transport" | "public_transport" | "dirt_road" | "off_road"; label: string; bonus: string; icon: (props: { className?: string }) => JSX.Element }[] = [
   { value: "foot", label: "Пешком", bonus: "×1.2 к очкам", icon: Footprints },
   { value: "public_transport", label: "Общественный транспорт", bonus: "×1.0 к очкам", icon: Bus },
   { value: "transport", label: "Личный транспорт", bonus: "×0.8 к очкам", icon: Car },
@@ -77,7 +77,7 @@ export default function QuestDetail() {
 
   const [mode, setMode] = useState<"solo" | "team">("solo");
   const [teamId, setTeamId] = useState<string>("");
-  const [travelMode, setTravelMode] = useState<string>("foot");
+  const [travelMode, setTravelMode] = useState<"foot" | "transport" | "public_transport" | "dirt_road" | "off_road">("foot");
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
@@ -108,7 +108,7 @@ export default function QuestDetail() {
           questId: quest.id,
           mode,
           teamId: mode === "team" ? Number(teamId) : undefined,
-          travelMode: travelMode as any,
+          travelMode,
         },
       },
       {
