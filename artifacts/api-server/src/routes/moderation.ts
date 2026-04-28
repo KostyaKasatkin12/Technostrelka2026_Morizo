@@ -6,6 +6,7 @@ import {
   usersTable,
   playSessionsTable,
   teamsTable,
+  wallPostsTable,
 } from "@workspace/db";
 import {
   ApproveQuestParams,
@@ -57,6 +58,17 @@ router.post("/moderation/quests/:id/approve", async (req, res): Promise<void> =>
     })
     .where(eq(questsTable.id, existing.id))
     .returning();
+
+  const snippet = existing.description.length > 180
+    ? existing.description.slice(0, 180).trimEnd() + "…"
+    : existing.description;
+  const postBody = `Только что опубликован мой новый квест «${existing.title}»! 🗺️ Проходите его: /quests/${existing.id}\n\n${snippet}`;
+  await db.insert(wallPostsTable).values({
+    userId: existing.authorId,
+    body: postBody,
+    imageUrl: existing.coverUrl ?? null,
+  }).catch(() => {});
+
   res.json(updated);
 });
 

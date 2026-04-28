@@ -47,6 +47,22 @@ async function enrichPost(post: typeof wallPostsTable.$inferSelect, viewerId?: n
   };
 }
 
+router.get("/api/wall/feed", requireAuth, async (req, res): Promise<void> => {
+  const viewerId = req.user!.id;
+  const offset = Number(req.query.offset ?? 0);
+  const limit = Math.min(Number(req.query.limit ?? 20), 50);
+
+  const posts = await db
+    .select()
+    .from(wallPostsTable)
+    .orderBy(desc(wallPostsTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  const enriched = await Promise.all(posts.map(p => enrichPost(p, viewerId)));
+  res.json(enriched);
+});
+
 router.get("/api/wall/:userId/posts", async (req, res): Promise<void> => {
   const userId = Number(req.params.userId);
   const viewerId = (req as any).user?.id as number | undefined;
@@ -162,22 +178,6 @@ router.delete("/api/wall/comments/:id", requireAuth, async (req, res): Promise<v
   if (c.userId !== req.user!.id && req.user!.role !== "moderator") { res.status(403).json({ error: "Нет прав" }); return; }
   await db.delete(wallCommentsTable).where(eq(wallCommentsTable.id, id));
   res.json({ ok: true });
-});
-
-router.get("/api/wall/feed", requireAuth, async (req, res): Promise<void> => {
-  const viewerId = req.user!.id;
-  const offset = Number(req.query.offset ?? 0);
-  const limit = Math.min(Number(req.query.limit ?? 20), 50);
-
-  const posts = await db
-    .select()
-    .from(wallPostsTable)
-    .orderBy(desc(wallPostsTable.createdAt))
-    .limit(limit)
-    .offset(offset);
-
-  const enriched = await Promise.all(posts.map(p => enrichPost(p, viewerId)));
-  res.json(enriched);
 });
 
 export default router;
