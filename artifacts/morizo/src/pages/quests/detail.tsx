@@ -453,7 +453,7 @@ export default function QuestDetail() {
                   ) : (
                     <>
                       <Play className="h-5 w-5 mr-2" />
-                      {mode === "team" ? "Начать одиночно" : "Начать прохождение"}
+                      {mode === "team" ? "Начать в команде" : "Начать прохождение"}
                     </>
                   )}
                 </Button>
