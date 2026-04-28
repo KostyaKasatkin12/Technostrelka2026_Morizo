@@ -1,0 +1,1476 @@
+
+> @workspace/morizo@0.0.0 dev /home/runner/workspace/artifacts/morizo
+> vite --config vite.config.ts --host 0.0.0.0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J
+  [32m[1mVITE[22m v7.3.2[39m  [2mready in [0m[1m805[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m23989[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://172.31.71.226:[1m23989[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[api-plugin] seed failed: Failed query: select count(*)::int from "users"
+params: 
+[22:26:27.273] [32mINFO[39m (316): [36mrequest completed[39m
+    req: {
+      "id": 1,
+      "method": "GET",
+      "url": "/api/auth/me",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43572
+    }
+    res: {
+      "statusCode": 200,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "13",
+        "etag": "W/\"d-O3i+ap2cff5bxhPRN8PyzcjObvA\""
+      }
+    }
+    responseTime: 2
+[22:26:27.295] [31mERROR[39m (316): [36mstats/overview failed[39m
+    req: {
+      "id": 2,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select count(*)::int from \"users\"\nparams: : relation \"users\" does not exist",
+      "stack":
+          Error: Failed query: select count(*)::int from "users"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 2)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+          caused by: error: relation "users" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 2)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+      "query": "select count(*)::int from \"users\"",
+      "params": []
+    }
+[22:26:27.297] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 2,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "67",
+        "etag": "W/\"43-rItx1DvXyECWSvYtqLNGDiUyALs\""
+      }
+    }
+    responseTime: 22
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:27.300] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 4,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43690
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1\nparams: 50: relation \"users\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "nickname", "age_group", "points", "completed_count", "city", "avatar_slots", "active_avatar_slot" from "users" order by "users"."points" desc, "users"."completed_count" desc limit $1
+          params: 50
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+          caused by: error: relation "users" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+      "query": "select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1",
+      "params": [
+        50
+      ]
+    }
+[22:26:27.300] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 4,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43690
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 19
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:27.303] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 3,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43680
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2\nparams: published,6: relation \"quests\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "title", "description", "city", "district", "cover_url", "difficulty", "duration_min", "rules", "status", "rejection_reason", "author_id", "completion_count", "avg_rating", "created_at", "published_at" from "quests" where "quests"."status" = $1 order by "quests"."completion_count" desc, "quests"."created_at" desc limit $2
+          params: published,6
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+          caused by: error: relation "quests" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+      "query": "select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2",
+      "params": [
+        "published",
+        6
+      ]
+    }
+[22:26:27.303] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 3,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43680
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 23
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:28.400] [31mERROR[39m (316): [36mstats/overview failed[39m
+    req: {
+      "id": 5,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43572
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select count(*)::int from \"quests\" where \"quests\".\"status\" = $1\nparams: published: relation \"quests\" does not exist",
+      "stack":
+          Error: Failed query: select count(*)::int from "quests" where "quests"."status" = $1
+          params: published
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 1)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+          caused by: error: relation "quests" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 1)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+      "query": "select count(*)::int from \"quests\" where \"quests\".\"status\" = $1",
+      "params": [
+        "published"
+      ]
+    }
+[22:26:28.401] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 5,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43572
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "67",
+        "etag": "W/\"43-rItx1DvXyECWSvYtqLNGDiUyALs\""
+      }
+    }
+    responseTime: 19
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:28.458] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 6,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43572
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1\nparams: 50: relation \"users\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "nickname", "age_group", "points", "completed_count", "city", "avatar_slots", "active_avatar_slot" from "users" order by "users"."points" desc, "users"."completed_count" desc limit $1
+          params: 50
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+          caused by: error: relation "users" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+      "query": "select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1",
+      "params": [
+        50
+      ]
+    }
+[22:26:28.458] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 6,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43572
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:28.459] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 7,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2\nparams: published,6: relation \"quests\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "title", "description", "city", "district", "cover_url", "difficulty", "duration_min", "rules", "status", "rejection_reason", "author_id", "completion_count", "avg_rating", "created_at", "published_at" from "quests" where "quests"."status" = $1 order by "quests"."completion_count" desc, "quests"."created_at" desc limit $2
+          params: published,6
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+          caused by: error: relation "quests" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+      "query": "select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2",
+      "params": [
+        "published",
+        6
+      ]
+    }
+[22:26:28.459] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 7,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "localhost",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "en-US,en;q=0.9",
+        "referer": "http://localhost/",
+        "sec-ch-ua": "\"Not=A?Brand\";v=\"24\", \"Chromium\";v=\"140\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "127.0.0.1"
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:39.558] [32mINFO[39m (316): [36mrequest completed[39m
+    req: {
+      "id": 8,
+      "method": "GET",
+      "url": "/api/auth/me",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f0000000060f9aa7573690610-4efa60c3c345ec8f-00",
+        "tracestate": "dd=s:0;p:4efa60c3c345ec8f;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "5690967473047071887",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "6987803718266193424",
+        "x-forwarded-for": "195.181.173.206, 10.84.6.28, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    res: {
+      "statusCode": 200,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "13",
+        "etag": "W/\"d-O3i+ap2cff5bxhPRN8PyzcjObvA\""
+      }
+    }
+    responseTime: 1
+[22:26:39.581] [31mERROR[39m (316): [36mstats/overview failed[39m
+    req: {
+      "id": 9,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f000000006e196630266d3811-5ec2aa84bbe85811-01",
+        "tracestate": "dd=s:1;p:5ec2aa84bbe85811;t.dm:-1;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "6828207472112064529",
+        "x-datadog-sampling-priority": "1",
+        "x-datadog-tags": "_dd.p.dm=-1,_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "7933484575578994705",
+        "x-forwarded-for": "195.181.173.206, 10.84.5.20, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select count(*)::int from \"quests\"\nparams: : relation \"quests\" does not exist",
+      "stack":
+          Error: Failed query: select count(*)::int from "quests"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 0)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+          caused by: error: relation "quests" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 0)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+      "query": "select count(*)::int from \"quests\"",
+      "params": []
+    }
+[22:26:39.582] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 9,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f000000006e196630266d3811-5ec2aa84bbe85811-01",
+        "tracestate": "dd=s:1;p:5ec2aa84bbe85811;t.dm:-1;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "6828207472112064529",
+        "x-datadog-sampling-priority": "1",
+        "x-datadog-tags": "_dd.p.dm=-1,_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "7933484575578994705",
+        "x-forwarded-for": "195.181.173.206, 10.84.5.20, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "67",
+        "etag": "W/\"43-rItx1DvXyECWSvYtqLNGDiUyALs\""
+      }
+    }
+    responseTime: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:39.588] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 10,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f000000000f6327213ff03a6d-1dac017e9f056a0a-00",
+        "tracestate": "dd=s:0;p:1dac017e9f056a0a;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "2138085566439582218",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "1108772957023386221",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46122
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2\nparams: published,6: relation \"quests\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "title", "description", "city", "district", "cover_url", "difficulty", "duration_min", "rules", "status", "rejection_reason", "author_id", "completion_count", "avg_rating", "created_at", "published_at" from "quests" where "quests"."status" = $1 order by "quests"."completion_count" desc, "quests"."created_at" desc limit $2
+          params: published,6
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+          caused by: error: relation "quests" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+      "query": "select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2",
+      "params": [
+        "published",
+        6
+      ]
+    }
+[22:26:39.589] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 10,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f000000000f6327213ff03a6d-1dac017e9f056a0a-00",
+        "tracestate": "dd=s:0;p:1dac017e9f056a0a;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "2138085566439582218",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "1108772957023386221",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46122
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 15
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:39.592] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 11,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f000000006b969b6f95b4a85a-36f10d2e3ae44357-01",
+        "tracestate": "dd=s:1;p:36f10d2e3ae44357;t.dm:-1;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "3958960039643071319",
+        "x-datadog-sampling-priority": "1",
+        "x-datadog-tags": "_dd.p.dm=-1,_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "7752554712120207450",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46132
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1\nparams: 50: relation \"users\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "nickname", "age_group", "points", "completed_count", "city", "avatar_slots", "active_avatar_slot" from "users" order by "users"."points" desc, "users"."completed_count" desc limit $1
+          params: 50
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+          caused by: error: relation "users" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+      "query": "select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1",
+      "params": [
+        50
+      ]
+    }
+[22:26:39.592] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 11,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe29f000000006b969b6f95b4a85a-36f10d2e3ae44357-01",
+        "tracestate": "dd=s:1;p:36f10d2e3ae44357;t.dm:-1;t.tid:69efe29f00000000",
+        "x-datadog-parent-id": "3958960039643071319",
+        "x-datadog-sampling-priority": "1",
+        "x-datadog-tags": "_dd.p.dm=-1,_dd.p.tid=69efe29f00000000",
+        "x-datadog-trace-id": "7752554712120207450",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46132
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 13
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:41.182] [31mERROR[39m (316): [36mstats/overview failed[39m
+    req: {
+      "id": 13,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe2a1000000007a1d924e935e0a2d-759b9f65cc2a50e7-00",
+        "tracestate": "dd=s:0;p:759b9f65cc2a50e7;t.tid:69efe2a100000000",
+        "x-datadog-parent-id": "8474542383393558759",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe2a100000000",
+        "x-datadog-trace-id": "8799350113129335341",
+        "x-forwarded-for": "195.181.173.206, 10.84.6.28, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select count(*)::int from \"play_sessions\" where \"play_sessions\".\"status\" = $1\nparams: completed: relation \"play_sessions\" does not exist",
+      "stack":
+          Error: Failed query: select count(*)::int from "play_sessions" where "play_sessions"."status" = $1
+          params: completed
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 4)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+          caused by: error: relation "play_sessions" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async Promise.all (index 4)
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/stats.ts:20:9)
+      "query": "select count(*)::int from \"play_sessions\" where \"play_sessions\".\"status\" = $1",
+      "params": [
+        "completed"
+      ]
+    }
+[22:26:41.182] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 13,
+      "method": "GET",
+      "url": "/api/stats/overview",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe2a1000000007a1d924e935e0a2d-759b9f65cc2a50e7-00",
+        "tracestate": "dd=s:0;p:759b9f65cc2a50e7;t.tid:69efe2a100000000",
+        "x-datadog-parent-id": "8474542383393558759",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe2a100000000",
+        "x-datadog-trace-id": "8799350113129335341",
+        "x-forwarded-for": "195.181.173.206, 10.84.6.28, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 43644
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "67",
+        "etag": "W/\"43-rItx1DvXyECWSvYtqLNGDiUyALs\""
+      }
+    }
+    responseTime: 42
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:41.183] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 12,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe2a100000000619ae26148a6e442-70f3b20cdc1d084a-00",
+        "tracestate": "dd=s:0;p:70f3b20cdc1d084a;t.tid:69efe2a100000000",
+        "x-datadog-parent-id": "8139044719890860106",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe2a100000000",
+        "x-datadog-trace-id": "7033182675551052866",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46122
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1\nparams: 50: relation \"users\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "nickname", "age_group", "points", "completed_count", "city", "avatar_slots", "active_avatar_slot" from "users" order by "users"."points" desc, "users"."completed_count" desc limit $1
+          params: 50
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+          caused by: error: relation "users" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/leaderboard.ts:12:16)
+      "query": "select \"id\", \"nickname\", \"age_group\", \"points\", \"completed_count\", \"city\", \"avatar_slots\", \"active_avatar_slot\" from \"users\" order by \"users\".\"points\" desc, \"users\".\"completed_count\" desc limit $1",
+      "params": [
+        50
+      ]
+    }
+[22:26:41.183] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 12,
+      "method": "GET",
+      "url": "/api/leaderboard/users",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe2a100000000619ae26148a6e442-70f3b20cdc1d084a-00",
+        "tracestate": "dd=s:0;p:70f3b20cdc1d084a;t.tid:69efe2a100000000",
+        "x-datadog-parent-id": "8139044719890860106",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe2a100000000",
+        "x-datadog-trace-id": "7033182675551052866",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46122
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 45
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[22:26:41.189] [31mERROR[39m (316): [36mUnhandled error[39m
+    req: {
+      "id": 14,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe2a10000000028aad1aa82158b04-2c83bddb310d7fa5-00",
+        "tracestate": "dd=s:0;p:2c83bddb310d7fa5;t.tid:69efe2a100000000",
+        "x-datadog-parent-id": "3207616108736380837",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe2a100000000",
+        "x-datadog-trace-id": "2930385037815024388",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46136
+    }
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2\nparams: published,6: relation \"quests\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "title", "description", "city", "district", "cover_url", "difficulty", "duration_min", "rules", "status", "rejection_reason", "author_id", "completion_count", "avg_rating", "created_at", "published_at" from "quests" where "quests"."status" = $1 order by "quests"."completion_count" desc, "quests"."created_at" desc limit $2
+          params: published,6
+              at NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+          caused by: error: relation "quests" does not exist
+              at /home/runner/workspace/node_modules/.pnpm/pg-pool@3.13.0_pg@8.20.0/node_modules/pg-pool/index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///home/runner/workspace/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.18.0_pg@8.20.0/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async eval (/home/runner/workspace/artifacts/api-server/src/routes/quests.ts:17:16)
+      "query": "select \"id\", \"title\", \"description\", \"city\", \"district\", \"cover_url\", \"difficulty\", \"duration_min\", \"rules\", \"status\", \"rejection_reason\", \"author_id\", \"completion_count\", \"avg_rating\", \"created_at\", \"published_at\" from \"quests\" where \"quests\".\"status\" = $1 order by \"quests\".\"completion_count\" desc, \"quests\".\"created_at\" desc limit $2",
+      "params": [
+        "published",
+        6
+      ]
+    }
+[22:26:41.190] [31mERROR[39m (316): [36mrequest errored[39m
+    req: {
+      "id": 14,
+      "method": "GET",
+      "url": "/api/quests/featured",
+      "query": {},
+      "params": {},
+      "headers": {
+        "host": "8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+        "referer": "https://8976b88c-6a51-45db-9283-75b2200299c1-00-1qgyyfqyovsrk.pike.replit.dev/",
+        "sec-ch-ua": "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\"",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "sec-fetch-storage-access": "active",
+        "traceparent": "00-69efe2a10000000028aad1aa82158b04-2c83bddb310d7fa5-00",
+        "tracestate": "dd=s:0;p:2c83bddb310d7fa5;t.tid:69efe2a100000000",
+        "x-datadog-parent-id": "3207616108736380837",
+        "x-datadog-sampling-priority": "0",
+        "x-datadog-tags": "_dd.p.tid=69efe2a100000000",
+        "x-datadog-trace-id": "2930385037815024388",
+        "x-forwarded-for": "195.181.173.206, 10.84.10.119, 127.0.0.1",
+        "x-forwarded-proto": "https",
+        "x-replit-user-bio": "",
+        "x-replit-user-id": "",
+        "x-replit-user-name": "",
+        "x-replit-user-profile-image": "",
+        "x-replit-user-roles": "",
+        "x-replit-user-teams": "",
+        "x-replit-user-url": ""
+      },
+      "remoteAddress": "127.0.0.1",
+      "remotePort": 46136
+    }
+    res: {
+      "statusCode": 500,
+      "headers": {
+        "vary": "Origin",
+        "x-powered-by": "Express",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "60",
+        "etag": "W/\"3c-pNSalzfJdEnNlpX4tJ8N1C2dZlo\""
+      }
+    }
+    responseTime: 34
+    err: {
+      "type": "Error",
+      "message": "failed with status code 500",
+      "stack":
+          Error: failed with status code 500
+              at onResFinished (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:115:39)
+              at ServerResponse.onResponseComplete (/home/runner/workspace/node_modules/.pnpm/pino-http@10.5.0/node_modules/pino-http/logger.js:178:14)
+              at ServerResponse.emit (node:events:520:35)
+              at onFinish (node:_http_outgoing:1026:10)
+              at callback (node:internal/streams/writable:764:21)
+              at afterWrite (node:internal/streams/writable:708:5)
+              at afterWriteTick (node:internal/streams/writable:694:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:88:21)
+    }
+[41m[30m ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL [39m[49m [31m@workspace/morizo@0.0.0 dev: `vite --config vite.config.ts --host 0.0.0.0`[39m
+[31mExit status 143[39m
