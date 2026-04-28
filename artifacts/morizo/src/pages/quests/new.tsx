@@ -170,16 +170,7 @@ export default function QuestNew() {
       <form onSubmit={submit} className="space-y-5">
         <div className="border-2 border-border bg-card p-5 space-y-5">
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <Label className="text-xs font-bold uppercase">Название</Label>
-              <span
-                className={`text-[11px] font-mono tabular-nums ${
-                  title.length < TITLE_MIN ? "text-destructive" : "text-muted-foreground"
-                }`}
-              >
-                {title.length} / {TITLE_MIN} символов
-              </span>
-            </div>
+            <Label className="text-xs font-bold uppercase">Название</Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -187,26 +178,21 @@ export default function QuestNew() {
               minLength={TITLE_MIN}
               maxLength={TITLE_MAX}
               placeholder="Например: Тайны заречной слободы"
-              className="rounded-none border-2 h-12"
+              className="rounded-none border-2 h-12 mt-1"
             />
-            {title.length > 0 && title.length < TITLE_MIN && (
-              <p className="text-[11px] text-destructive font-mono mt-1">
-                Нужно ещё {TITLE_MIN - title.length} симв.
-              </p>
-            )}
+            <span
+              className={`text-[11px] font-mono tabular-nums mt-1 block ${
+                title.length < TITLE_MIN ? "text-destructive" : "text-muted-foreground"
+              }`}
+            >
+              {title.length < TITLE_MIN
+                ? `Нужно ещё ${TITLE_MIN - title.length} симв. (${title.length} / ${TITLE_MIN})`
+                : `${title.length} / ${TITLE_MAX} симв.`}
+            </span>
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <Label className="text-xs font-bold uppercase">Описание</Label>
-              <span
-                className={`text-[11px] font-mono tabular-nums ${
-                  description.length < DESC_MIN ? "text-destructive" : "text-muted-foreground"
-                }`}
-              >
-                {description.length} / {DESC_MIN} символов
-              </span>
-            </div>
+            <Label className="text-xs font-bold uppercase">Описание</Label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -214,13 +200,17 @@ export default function QuestNew() {
               rows={5}
               minLength={DESC_MIN}
               placeholder="Расскажи, что игрок увидит, какую загадку решит..."
-              className="rounded-none border-2"
+              className="rounded-none border-2 mt-1"
             />
-            {description.length > 0 && description.length < DESC_MIN && (
-              <p className="text-[11px] text-destructive font-mono mt-1">
-                Нужно ещё {DESC_MIN - description.length} симв.
-              </p>
-            )}
+            <span
+              className={`text-[11px] font-mono tabular-nums mt-1 block ${
+                description.length < DESC_MIN ? "text-destructive" : "text-muted-foreground"
+              }`}
+            >
+              {description.length < DESC_MIN
+                ? `Нужно ещё ${DESC_MIN - description.length} симв. (${description.length} / ${DESC_MIN})`
+                : `${description.length} симв.`}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
