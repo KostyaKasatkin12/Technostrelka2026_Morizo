@@ -9,6 +9,7 @@
 export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];
 
 export const SessionStatus = {
+  started: "started",
   in_progress: "in_progress",
   completed: "completed",
   abandoned: "abandoned",

@@ -7,6 +7,7 @@
  */
 import type { SessionMode } from "./sessionMode";
 import type { SessionStatus } from "./sessionStatus";
+import type { SessionTravelMode } from "./sessionTravelMode";
 
 export interface Session {
   id: number;
@@ -18,6 +19,7 @@ export interface Session {
   teamName?: string;
   mode: SessionMode;
   status: SessionStatus;
+  travelMode?: SessionTravelMode;
   currentIndex: number;
   score: number;
   startedAt: Date;

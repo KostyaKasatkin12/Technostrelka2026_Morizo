@@ -42,11 +42,19 @@ export default function PlaySession() {
     correctAnswers.map((a) => a.checkpointId),
   );
   const currentCheckpoint =
-    session.status === "in_progress"
+    session.status === "in_progress" || session.status === "started"
       ? checkpoints[session.currentIndex]
       : null;
   const total = checkpoints.length;
   const doneCount = Math.min(session.currentIndex, total);
+
+  const TRAVEL_MODE_LABEL: Record<string, string> = {
+    foot: "Пешком ×1.2",
+    public_transport: "Общ. транспорт ×1.0",
+    transport: "Транспорт ×0.8",
+    dirt_road: "Грунтовки ×1.3",
+    off_road: "Без дорог ×1.5",
+  };
 
   if (session.status === "completed") {
     return (
@@ -59,6 +67,11 @@ export default function PlaySession() {
             {session.score}
           </span>
         </p>
+        {session.travelMode && (
+          <p className="text-sm font-mono text-muted-foreground">
+            Способ передвижения: {TRAVEL_MODE_LABEL[session.travelMode] ?? session.travelMode}
+          </p>
+        )}
         <div className="flex flex-wrap gap-3 justify-center">
           <Link href="/quests">
             <Button className="rounded-none h-12">К каталогу</Button>
@@ -144,6 +157,11 @@ export default function PlaySession() {
           </Button>
         </Link>
         <div className="flex items-center gap-3">
+          {session.travelMode && (
+            <span className="hidden sm:inline text-xs font-mono text-muted-foreground border border-border px-2 py-0.5">
+              {TRAVEL_MODE_LABEL[session.travelMode] ?? session.travelMode}
+            </span>
+          )}
           <span className="text-sm font-mono text-muted-foreground">
             Очков:{" "}
             <span className="text-primary font-black">{session.score}</span>

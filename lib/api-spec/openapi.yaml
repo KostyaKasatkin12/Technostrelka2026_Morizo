@@ -1258,7 +1258,8 @@ components:
         teamId: { type: integer }
         teamName: { type: string }
         mode: { type: string, enum: [solo, team] }
-        status: { type: string, enum: [in_progress, completed, abandoned] }
+        status: { type: string, enum: [started, in_progress, completed, abandoned] }
+        travelMode: { type: string, enum: [foot, transport, public_transport, dirt_road, off_road] }
         currentIndex: { type: integer }
         score: { type: integer }
         startedAt: { type: string, format: date-time }
@@ -1293,6 +1294,7 @@ components:
         questId: { type: integer }
         mode: { type: string, enum: [solo, team] }
         teamId: { type: integer }
+        travelMode: { type: string, enum: [foot, transport, public_transport, dirt_road, off_road] }
 
     SubmitAnswerBody:
       type: object

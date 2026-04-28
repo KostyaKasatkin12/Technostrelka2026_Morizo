@@ -13,6 +13,7 @@ import {
   type ChatMessage,
 } from "@workspace/db";
 import { requireAuth } from "../lib/auth.ts";
+import { pushNotification } from "./notifications.ts";
 
 const router: IRouter = Router();
 
@@ -567,6 +568,39 @@ router.post(
         ),
       );
     publish(id, "message", enriched);
+
+    const otherMembers = await db
+      .select({ userId: chatMembersTable.userId })
+      .from(chatMembersTable)
+      .where(
+        and(
+          eq(chatMembersTable.channelId, id),
+          ne(chatMembersTable.userId, userId),
+        ),
+      );
+
+    const channelRow = await db
+      .select({ name: chatChannelsTable.name })
+      .from(chatChannelsTable)
+      .where(eq(chatChannelsTable.id, id))
+      .limit(1);
+
+    const channelName = channelRow[0]?.name ?? "чат";
+    const senderNick = author?.nickname ?? "Кто-то";
+    const preview = text.length > 60 ? text.slice(0, 57) + "…" : text || "📎 вложение";
+
+    await Promise.all(
+      otherMembers.map((m) =>
+        pushNotification({
+          userId: m.userId,
+          kind: "chat_message",
+          title: `${senderNick} → ${channelName}`,
+          body: preview,
+          href: `/chat?channel=${id}`,
+        }),
+      ),
+    );
+
     res.json(enriched);
   },
 );

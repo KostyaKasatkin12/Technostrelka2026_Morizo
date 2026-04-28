@@ -62,49 +62,47 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <AnimatedBackground intensity="subtle" />
 
       <header className="sticky top-0 z-40 w-full border-b-2 border-border bg-background/85 backdrop-blur-md">
-        <div className="container flex h-16 max-w-screen-xl items-center justify-between px-4">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2 group">
-              <motion.span
-                whileHover={{ rotate: -2, scale: 1.04 }}
-                className="font-mono text-2xl font-black tracking-tighter text-primary uppercase"
-              >
-                MORIZO
-              </motion.span>
-              <span className="hidden md:inline-block text-[10px] font-mono uppercase tracking-widest border border-border px-1 py-0.5 text-muted-foreground">
-                v3
-              </span>
-            </Link>
+        <div className="container flex h-16 max-w-screen-xl items-center px-4 gap-4">
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <motion.span
+              whileHover={{ rotate: -2, scale: 1.04 }}
+              className="font-mono text-2xl font-black tracking-tighter text-primary uppercase"
+            >
+              MORIZO
+            </motion.span>
+            <span className="hidden md:inline-block text-[10px] font-mono uppercase tracking-widest border border-border px-1 py-0.5 text-muted-foreground">
+              v3
+            </span>
+          </Link>
 
-            <nav className="hidden md:flex items-center gap-1">
-              {navItems.map((item) => {
-                const isActive =
-                  location === item.href ||
-                  (item.href !== "/" && location.startsWith(item.href));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`relative px-3 py-1.5 text-sm font-bold uppercase font-mono tracking-wide transition-colors ${
-                      isActive
-                        ? "text-primary"
-                        : "text-foreground/70 hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="absolute -bottom-1 left-2 right-2 h-0.5 bg-primary"
-                      />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
+            {navItems.map((item) => {
+              const isActive =
+                location === item.href ||
+                (item.href !== "/" && location.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative px-3 py-1.5 text-sm font-bold uppercase font-mono tracking-wide transition-colors ${
+                    isActive
+                      ? "text-primary"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute -bottom-1 left-2 right-2 h-0.5 bg-primary"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2 ml-auto shrink-0">
             <ThemeSwitcher compact />
             {me?.user ? (
               <>

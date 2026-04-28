@@ -647,6 +647,9 @@ export const StartSessionBody = zod.object({
   questId: zod.number(),
   mode: zod.enum(["solo", "team"]),
   teamId: zod.number().optional(),
+  travelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
 });
 
 export const StartSessionResponse = zod.object({
@@ -658,7 +661,10 @@ export const StartSessionResponse = zod.object({
   teamId: zod.number().optional(),
   teamName: zod.string().optional(),
   mode: zod.enum(["solo", "team"]),
-  status: zod.enum(["in_progress", "completed", "abandoned"]),
+  status: zod.enum(["started", "in_progress", "completed", "abandoned"]),
+  travelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
   currentIndex: zod.number(),
   score: zod.number(),
   startedAt: zod.coerce.date(),
@@ -674,7 +680,10 @@ export const ListMySessionsResponseItem = zod.object({
   teamId: zod.number().optional(),
   teamName: zod.string().optional(),
   mode: zod.enum(["solo", "team"]),
-  status: zod.enum(["in_progress", "completed", "abandoned"]),
+  status: zod.enum(["started", "in_progress", "completed", "abandoned"]),
+  travelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
   currentIndex: zod.number(),
   score: zod.number(),
   startedAt: zod.coerce.date(),
@@ -698,7 +707,10 @@ export const GetSessionResponse = zod.object({
     teamId: zod.number().optional(),
     teamName: zod.string().optional(),
     mode: zod.enum(["solo", "team"]),
-    status: zod.enum(["in_progress", "completed", "abandoned"]),
+    status: zod.enum(["started", "in_progress", "completed", "abandoned"]),
+    travelMode: zod
+      .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+      .optional(),
     currentIndex: zod.number(),
     score: zod.number(),
     startedAt: zod.coerce.date(),
@@ -790,7 +802,10 @@ export const AbandonSessionResponse = zod.object({
   teamId: zod.number().optional(),
   teamName: zod.string().optional(),
   mode: zod.enum(["solo", "team"]),
-  status: zod.enum(["in_progress", "completed", "abandoned"]),
+  status: zod.enum(["started", "in_progress", "completed", "abandoned"]),
+  travelMode: zod
+    .enum(["foot", "transport", "public_transport", "dirt_road", "off_road"])
+    .optional(),
   currentIndex: zod.number(),
   score: zod.number(),
   startedAt: zod.coerce.date(),
@@ -1113,7 +1128,16 @@ export const GetPublicProfileResponse = zod.object({
       teamId: zod.number().optional(),
       teamName: zod.string().optional(),
       mode: zod.enum(["solo", "team"]),
-      status: zod.enum(["in_progress", "completed", "abandoned"]),
+      status: zod.enum(["started", "in_progress", "completed", "abandoned"]),
+      travelMode: zod
+        .enum([
+          "foot",
+          "transport",
+          "public_transport",
+          "dirt_road",
+          "off_road",
+        ])
+        .optional(),
       currentIndex: zod.number(),
       score: zod.number(),
       startedAt: zod.coerce.date(),

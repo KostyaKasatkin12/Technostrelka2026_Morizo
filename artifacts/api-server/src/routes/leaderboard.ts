@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { desc, sql } from "drizzle-orm";
-import { db, usersTable, teamsTable } from "@workspace/db";
+import { desc, sql, eq } from "drizzle-orm";
+import { db, usersTable, teamsTable, teamMembersTable, playSessionsTable } from "@workspace/db";
 
 const router: IRouter = Router();
 
@@ -37,13 +37,31 @@ router.get("/leaderboard/teams", async (_req, res): Promise<void> => {
     .select({
       id: teamsTable.id,
       name: teamsTable.name,
-      points: teamsTable.points,
       completedCount: teamsTable.completedCount,
+      points: sql<number>`COALESCE(SUM(CASE WHEN ${playSessionsTable.status} = 'completed' THEN ${playSessionsTable.score} ELSE 0 END), 0)::int`,
+      memberCount: sql<number>`(SELECT COUNT(*)::int FROM ${teamMembersTable} WHERE ${teamMembersTable.teamId} = ${teamsTable.id})`,
     })
     .from(teamsTable)
-    .orderBy(desc(teamsTable.points), desc(teamsTable.completedCount))
+    .leftJoin(
+      playSessionsTable,
+      eq(playSessionsTable.teamId, teamsTable.id),
+    )
+    .groupBy(teamsTable.id)
+    .orderBy(
+      desc(sql`COALESCE(SUM(CASE WHEN ${playSessionsTable.status} = 'completed' THEN ${playSessionsTable.score} ELSE 0 END), 0)`),
+      desc(teamsTable.completedCount),
+    )
     .limit(50);
-  res.json(rows);
+
+  const enriched = rows.map((r, i) => ({
+    rank: i + 1,
+    id: r.id,
+    name: r.name,
+    points: r.points,
+    completedCount: r.completedCount,
+    memberCount: r.memberCount ?? 0,
+  }));
+  res.json(enriched);
 });
 
 export default router;

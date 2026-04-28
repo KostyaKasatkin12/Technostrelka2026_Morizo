@@ -26,9 +26,17 @@ export const questStatusEnum = pgEnum("quest_status", [
 export const taskTypeEnum = pgEnum("task_type", ["code_word", "choice"]);
 export const sessionModeEnum = pgEnum("session_mode", ["solo", "team"]);
 export const sessionStatusEnum = pgEnum("session_status", [
+  "started",
   "in_progress",
   "completed",
   "abandoned",
+]);
+export const travelModeEnum = pgEnum("travel_mode", [
+  "foot",
+  "transport",
+  "public_transport",
+  "dirt_road",
+  "off_road",
 ]);
 export const teamRoleEnum = pgEnum("team_role", ["captain", "member"]);
 export const themeEnum = pgEnum("theme", ["neon", "sunset", "mono"]);
@@ -194,7 +202,8 @@ export const playSessionsTable = pgTable(
       onDelete: "set null",
     }),
     mode: sessionModeEnum("mode").notNull(),
-    status: sessionStatusEnum("status").notNull().default("in_progress"),
+    status: sessionStatusEnum("status").notNull().default("started"),
+    travelMode: travelModeEnum("travel_mode").notNull().default("foot"),
     currentIndex: integer("current_index").notNull().default(0),
     score: integer("score").notNull().default(0),
     startedAt: timestamp("started_at", { withTimezone: true })

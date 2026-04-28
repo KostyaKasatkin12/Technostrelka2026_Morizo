@@ -6,9 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { StartSessionBodyMode } from "./startSessionBodyMode";
+import type { StartSessionBodyTravelMode } from "./startSessionBodyTravelMode";
 
 export interface StartSessionBody {
   questId: number;
   mode: StartSessionBodyMode;
   teamId?: number;
+  travelMode?: StartSessionBodyTravelMode;
 }

@@ -35,6 +35,31 @@ function normalize(s: string): string {
   return s.toLowerCase().trim().replace(/[\s.,!?-]+/g, "");
 }
 
+const TRAVEL_MULTIPLIERS: Record<string, number> = {
+  foot: 1.2,
+  public_transport: 1.0,
+  transport: 0.8,
+  dirt_road: 1.3,
+  off_road: 1.5,
+};
+
+function difficultyMultiplier(difficulty: number): number {
+  return 1 + (difficulty - 1) * 0.15;
+}
+
+function speedBonus(
+  startedAt: Date,
+  finishedAt: Date,
+  durationMin: number,
+): number {
+  if (!durationMin || durationMin <= 0) return 0;
+  const elapsedSeconds = (finishedAt.getTime() - startedAt.getTime()) / 1000;
+  const expectedSeconds = durationMin * 60;
+  if (elapsedSeconds >= expectedSeconds) return 0;
+  const ratio = (expectedSeconds - elapsedSeconds) / expectedSeconds;
+  return Math.round(ratio * 300);
+}
+
 async function awardAchievement(
   userId: number,
   code: string,
@@ -48,7 +73,6 @@ async function awardAchievement(
       .values({ userId, code, name, description, icon })
       .onConflictDoNothing();
   } catch {
-    // ignore duplicates
   }
 }
 
@@ -77,6 +101,7 @@ async function sessionSummary(s: typeof playSessionsTable.$inferSelect) {
     teamName,
     mode: s.mode,
     status: s.status,
+    travelMode: s.travelMode,
     currentIndex: s.currentIndex,
     score: s.score,
     startedAt: s.startedAt,
@@ -95,6 +120,7 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
     return;
   }
   const { questId, mode, teamId } = parsed.data;
+  const travelMode = (parsed.data as any).travelMode as string | undefined;
 
   const [quest] = await db
     .select()
@@ -105,6 +131,12 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Квест недоступен для прохождения" });
     return;
   }
+
+  if (quest.authorId === req.user.id) {
+    res.status(403).json({ error: "Автор не может проходить свой квест" });
+    return;
+  }
+
   const cps = await db
     .select()
     .from(checkpointsTable)
@@ -133,6 +165,53 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
       res.status(403).json({ error: "Вы не в этой команде" });
       return;
     }
+
+    const allMembers = await db
+      .select({ userId: teamMembersTable.userId })
+      .from(teamMembersTable)
+      .where(eq(teamMembersTable.teamId, teamId));
+    if (allMembers.some((m) => m.userId === quest.authorId)) {
+      res.status(403).json({
+        error: "В команде есть автор квеста — нельзя его проходить",
+      });
+      return;
+    }
+
+    const teamCompleted = await db
+      .select({ id: playSessionsTable.id })
+      .from(playSessionsTable)
+      .where(
+        and(
+          eq(playSessionsTable.teamId, teamId),
+          eq(playSessionsTable.questId, questId),
+          eq(playSessionsTable.status, "completed"),
+        ),
+      )
+      .limit(1);
+    if (teamCompleted.length > 0) {
+      res.status(403).json({
+        error: "Ваша команда уже прошла этот квест. Каждый квест засчитывается только один раз.",
+      });
+      return;
+    }
+  }
+
+  const soloCompleted = await db
+    .select({ id: playSessionsTable.id })
+    .from(playSessionsTable)
+    .where(
+      and(
+        eq(playSessionsTable.userId, req.user.id),
+        eq(playSessionsTable.questId, questId),
+        eq(playSessionsTable.status, "completed"),
+      ),
+    )
+    .limit(1);
+  if (soloCompleted.length > 0) {
+    res.status(403).json({
+      error: "Вы уже прошли этот квест. Каждый квест засчитывается только один раз.",
+    });
+    return;
   }
 
   const inProgress = await db
@@ -151,6 +230,26 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
     return;
   }
 
+  const inStarted = await db
+    .select()
+    .from(playSessionsTable)
+    .where(
+      and(
+        eq(playSessionsTable.userId, req.user.id),
+        eq(playSessionsTable.questId, questId),
+        eq(playSessionsTable.status, "started"),
+      ),
+    )
+    .limit(1);
+  if (inStarted.length > 0) {
+    res.json(await sessionSummary(inStarted[0]));
+    return;
+  }
+
+  const validTravelMode = TRAVEL_MULTIPLIERS[travelMode] !== undefined
+    ? travelMode
+    : "foot";
+
   const [s] = await db
     .insert(playSessionsTable)
     .values({
@@ -158,7 +257,8 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
       userId: req.user.id,
       teamId: mode === "team" ? teamId : null,
       mode,
-      status: "in_progress",
+      status: "started",
+      travelMode: validTravelMode,
       currentIndex: 0,
       score: 0,
     })
@@ -263,7 +363,7 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
     res.status(403).json({ error: "Нет прав" });
     return;
   }
-  if (s.status !== "in_progress") {
+  if (s.status !== "in_progress" && s.status !== "started") {
     res.status(400).json({ error: "Сессия уже завершена" });
     return;
   }
@@ -306,11 +406,28 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
 
   if (correct) {
     nextIndex = s.currentIndex + 1;
-    nextScore = s.score + 100 + cur.orderIndex * 10;
+    const checkpointPoints = 100 + cur.orderIndex * 10;
+    nextScore = s.score + checkpointPoints;
+
     if (nextIndex >= cps.length) {
       completed = true;
       const finishedAt = new Date();
-      const totalScore = nextScore + 200; // completion bonus
+
+      const [quest] = await db
+        .select()
+        .from(questsTable)
+        .where(eq(questsTable.id, s.questId))
+        .limit(1);
+
+      const completionBonus = 200;
+      const spdBonus = speedBonus(s.startedAt, finishedAt, quest?.durationMin ?? 0);
+      const diffMult = difficultyMultiplier(quest?.difficulty ?? 1);
+      const travelMult = TRAVEL_MULTIPLIERS[s.travelMode] ?? 1.0;
+
+      const totalScore = Math.round(
+        (nextScore + completionBonus + spdBonus) * diffMult * travelMult,
+      );
+
       await db
         .update(playSessionsTable)
         .set({
@@ -321,7 +438,6 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
         })
         .where(eq(playSessionsTable.id, s.id));
 
-      // award user
       await db
         .update(usersTable)
         .set({
@@ -329,7 +445,7 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
           completedCount: (req.user.completedCount ?? 0) + 1,
         })
         .where(eq(usersTable.id, req.user.id));
-      // award team
+
       if (s.teamId) {
         const [t] = await db
           .select()
@@ -346,19 +462,14 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
             .where(eq(teamsTable.id, t.id));
         }
       }
-      // bump quest completion
-      const [q] = await db
-        .select()
-        .from(questsTable)
-        .where(eq(questsTable.id, s.questId))
-        .limit(1);
-      if (q) {
+
+      if (quest) {
         await db
           .update(questsTable)
-          .set({ completionCount: q.completionCount + 1 })
-          .where(eq(questsTable.id, q.id));
+          .set({ completionCount: quest.completionCount + 1 })
+          .where(eq(questsTable.id, quest.id));
       }
-      // achievements
+
       await awardAchievement(
         req.user.id,
         "first_quest",
@@ -398,16 +509,24 @@ router.post("/sessions/:id/answer", async (req, res): Promise<void> => {
           "users",
         );
       }
+
       message = "Квест пройден! Новые точки на карте уже ждут.";
       nextScore = totalScore;
     } else {
+      const newStatus = s.status === "started" ? "in_progress" : "in_progress";
       await db
         .update(playSessionsTable)
-        .set({ currentIndex: nextIndex, score: nextScore })
+        .set({ currentIndex: nextIndex, score: nextScore, status: newStatus })
         .where(eq(playSessionsTable.id, s.id));
       message = "Верно! Двигаемся к следующей точке.";
     }
   } else {
+    if (s.status === "started") {
+      await db
+        .update(playSessionsTable)
+        .set({ status: "in_progress" })
+        .where(eq(playSessionsTable.id, s.id));
+    }
     message = "Ответ неверный. Подсказка может помочь — попробуй ещё раз.";
   }
 
@@ -430,6 +549,8 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
   const questId = Number(req.body?.questId);
   const teamId = Number(req.body?.teamId);
   const startInMinutes = Number(req.body?.startInMinutes ?? 5);
+  const travelMode = req.body?.travelMode ?? "foot";
+
   if (!Number.isFinite(questId) || !Number.isFinite(teamId)) {
     res.status(400).json({ error: "validation", message: "Укажите квест и команду" });
     return;
@@ -438,6 +559,9 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
     res.status(400).json({ error: "validation", message: "Время старта от 1 минуты до 24 часов" });
     return;
   }
+  const validTravelMode = TRAVEL_MULTIPLIERS[travelMode] !== undefined
+    ? travelMode
+    : "foot";
 
   const [quest] = await db
     .select()
@@ -449,7 +573,7 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
     return;
   }
   if (quest.authorId === req.user.id) {
-    res.status(400).json({
+    res.status(403).json({
       error: "author_in_team",
       message: "Автор квеста не может его проходить",
     });
@@ -480,15 +604,33 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
     return;
   }
 
-  // Author cannot be in the team
   const allMembers = await db
     .select({ userId: teamMembersTable.userId })
     .from(teamMembersTable)
     .where(eq(teamMembersTable.teamId, teamId));
   if (allMembers.some((m) => m.userId === quest.authorId)) {
-    res.status(400).json({
+    res.status(403).json({
       error: "author_in_team",
       message: "В команде автор квеста — нельзя его проходить",
+    });
+    return;
+  }
+
+  const teamCompleted = await db
+    .select({ id: playSessionsTable.id })
+    .from(playSessionsTable)
+    .where(
+      and(
+        eq(playSessionsTable.teamId, teamId),
+        eq(playSessionsTable.questId, questId),
+        eq(playSessionsTable.status, "completed"),
+      ),
+    )
+    .limit(1);
+  if (teamCompleted.length > 0) {
+    res.status(403).json({
+      error: "already_completed",
+      message: "Ваша команда уже прошла этот квест. Каждый квест засчитывается только один раз.",
     });
     return;
   }
@@ -496,7 +638,6 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
   const lobbyCode = newLobbyCode();
   const scheduledStartAt = new Date(Date.now() + startInMinutes * 60_000);
 
-  // Create leader's session
   const [leaderSession] = await db
     .insert(playSessionsTable)
     .values({
@@ -504,7 +645,8 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
       userId: req.user.id,
       teamId,
       mode: "team",
-      status: "in_progress",
+      status: "started",
+      travelMode: validTravelMode,
       currentIndex: 0,
       score: 0,
       scheduledStartAt,
@@ -512,7 +654,6 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
     })
     .returning();
 
-  // Push notifications + chat invite
   const teamChannel = await db
     .select({ id: chatChannelsTable.id })
     .from(chatChannelsTable)
@@ -567,7 +708,6 @@ router.post("/sessions/lobby/:code/join", async (req, res): Promise<void> => {
     res.status(400).json({ error: "no_team", message: "У лобби нет команды" });
     return;
   }
-  // Verify membership
   const member = await db
     .select({ id: teamMembersTable.id })
     .from(teamMembersTable)
@@ -582,7 +722,6 @@ router.post("/sessions/lobby/:code/join", async (req, res): Promise<void> => {
     res.status(403).json({ error: "not_in_team", message: "Вы не в этой команде" });
     return;
   }
-  // Existing session?
   const [existing] = await db
     .select()
     .from(playSessionsTable)
@@ -604,7 +743,8 @@ router.post("/sessions/lobby/:code/join", async (req, res): Promise<void> => {
       userId: req.user.id,
       teamId: anchor.teamId,
       mode: "team",
-      status: "in_progress",
+      status: "started",
+      travelMode: anchor.travelMode,
       currentIndex: 0,
       score: 0,
       scheduledStartAt: anchor.scheduledStartAt,
@@ -685,7 +825,9 @@ router.get("/sessions/lobby/:code", async (req, res): Promise<void> => {
       return b.currentIndex - a.currentIndex;
     });
 
-  const everyoneFinished = sessions.every((s) => s.status !== "in_progress");
+  const everyoneFinished = sessions.every(
+    (s) => s.status !== "in_progress" && s.status !== "started",
+  );
 
   res.json({
     lobbyCode: code,
@@ -694,6 +836,7 @@ router.get("/sessions/lobby/:code", async (req, res): Promise<void> => {
     leaderUserId: anchor.userId,
     scheduledStartAt: anchor.scheduledStartAt,
     totalCheckpoints: totalCps,
+    travelMode: anchor.travelMode,
     standings,
     everyoneFinished,
     canStart: anchor.scheduledStartAt
@@ -725,7 +868,7 @@ router.post("/sessions/:id/abandon", async (req, res): Promise<void> => {
     res.status(403).json({ error: "Нет прав" });
     return;
   }
-  if (s.status === "in_progress") {
+  if (s.status === "in_progress" || s.status === "started") {
     await db
       .update(playSessionsTable)
       .set({ status: "abandoned", finishedAt: new Date() })

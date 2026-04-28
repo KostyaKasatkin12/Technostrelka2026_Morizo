@@ -134,9 +134,21 @@ export const SessionMode = {
 export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];
 
 export const SessionStatus = {
+  started: "started",
   in_progress: "in_progress",
   completed: "completed",
   abandoned: "abandoned",
+} as const;
+
+export type SessionTravelMode =
+  (typeof SessionTravelMode)[keyof typeof SessionTravelMode];
+
+export const SessionTravelMode = {
+  foot: "foot",
+  transport: "transport",
+  public_transport: "public_transport",
+  dirt_road: "dirt_road",
+  off_road: "off_road",
 } as const;
 
 export interface Session {
@@ -149,6 +161,7 @@ export interface Session {
   teamName?: string;
   mode: SessionMode;
   status: SessionStatus;
+  travelMode?: SessionTravelMode;
   currentIndex: number;
   score: number;
   startedAt: string;
@@ -497,10 +510,22 @@ export const StartSessionBodyMode = {
   team: "team",
 } as const;
 
+export type StartSessionBodyTravelMode =
+  (typeof StartSessionBodyTravelMode)[keyof typeof StartSessionBodyTravelMode];
+
+export const StartSessionBodyTravelMode = {
+  foot: "foot",
+  transport: "transport",
+  public_transport: "public_transport",
+  dirt_road: "dirt_road",
+  off_road: "off_road",
+} as const;
+
 export interface StartSessionBody {
   questId: number;
   mode: StartSessionBodyMode;
   teamId?: number;
+  travelMode?: StartSessionBodyTravelMode;
 }
 
 export interface SubmitAnswerBody {

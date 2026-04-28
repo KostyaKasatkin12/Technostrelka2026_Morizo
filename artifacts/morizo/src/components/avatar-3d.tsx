@@ -148,7 +148,6 @@ function AvatarMesh({ config }: { config: Avatar3DConfig }) {
 function Scene({ config }: { config: Avatar3DConfig }) {
   return (
     <>
-      <color attach="background" args={["#00000000"]} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 4, 5]} intensity={1.1} castShadow />
       <pointLight position={[-3, 2, -4]} color={config.accentColor} intensity={1.4} />
@@ -207,7 +206,7 @@ export function Avatar3DView({
       <ThreeErrorBoundary
         fallback={<FlatAvatarFallback config={cfg} size={size} />}
       >
-        <Canvas camera={{ position: [0, 0.4, 4.2], fov: 38 }} dpr={[1, 1.6]}>
+        <Canvas camera={{ position: [0, 0.4, 4.2], fov: 38 }} dpr={[1, 1.6]} gl={{ alpha: true }}>
           <Scene config={cfg} />
         </Canvas>
       </ThreeErrorBoundary>
@@ -246,7 +245,7 @@ export function Avatar3DEditor({
             <ThreeErrorBoundary
               fallback={<FlatAvatarFallback config={config} size={300} />}
             >
-              <Canvas camera={{ position: [0, 0.4, 4.2], fov: 38 }} dpr={[1, 1.6]} shadows>
+              <Canvas camera={{ position: [0, 0.4, 4.2], fov: 38 }} dpr={[1, 1.6]} gl={{ alpha: true }}>
                 <Scene config={config} />
               </Canvas>
             </ThreeErrorBoundary>

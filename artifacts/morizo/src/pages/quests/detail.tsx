@@ -25,6 +25,11 @@ import {
   Share2,
   Flag,
   Timer,
+  Footprints,
+  Bus,
+  Car,
+  Bike,
+  Mountain,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -50,6 +55,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const TRAVEL_MODES = [
+  { value: "foot", label: "Пешком", bonus: "×1.2 к очкам", icon: Footprints },
+  { value: "public_transport", label: "Общественный транспорт", bonus: "×1.0 к очкам", icon: Bus },
+  { value: "transport", label: "Личный транспорт", bonus: "×0.8 к очкам", icon: Car },
+  { value: "dirt_road", label: "По грунтовкам", bonus: "×1.3 к очкам", icon: Bike },
+  { value: "off_road", label: "Без дорог", bonus: "×1.5 к очкам", icon: Mountain },
+];
+
 export default function QuestDetail() {
   const params = useParams();
   const id = Number(params.id);
@@ -64,6 +77,7 @@ export default function QuestDetail() {
 
   const [mode, setMode] = useState<"solo" | "team">("solo");
   const [teamId, setTeamId] = useState<string>("");
+  const [travelMode, setTravelMode] = useState<string>("foot");
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
@@ -94,6 +108,7 @@ export default function QuestDetail() {
           questId: quest.id,
           mode,
           teamId: mode === "team" ? Number(teamId) : undefined,
+          travelMode: travelMode as any,
         },
       },
       {
@@ -182,6 +197,7 @@ export default function QuestDetail() {
           questId: quest.id,
           teamId: Number(teamId),
           startInMinutes: minutes,
+          travelMode,
         }),
       });
       const json = await res.json();
@@ -397,6 +413,32 @@ export default function QuestDetail() {
                     </div>
                   </>
                 )}
+
+                <div className="space-y-2">
+                  <Label className="text-[11px] font-bold uppercase font-mono">
+                    Способ передвижения
+                  </Label>
+                  <div className="grid grid-cols-1 gap-1">
+                    {TRAVEL_MODES.map((tm) => (
+                      <button
+                        key={tm.value}
+                        type="button"
+                        onClick={() => setTravelMode(tm.value)}
+                        className={`flex items-center gap-3 p-2.5 border-2 text-left transition-colors ${
+                          travelMode === tm.value
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-card hover:border-primary/50"
+                        }`}
+                      >
+                        <tm.icon className="h-4 w-4 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold uppercase">{tm.label}</div>
+                          <div className="text-[10px] font-mono text-muted-foreground">{tm.bonus}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <Button
                   onClick={handleStart}

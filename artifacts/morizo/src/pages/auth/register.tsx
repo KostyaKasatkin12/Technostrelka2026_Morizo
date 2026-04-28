@@ -4,11 +4,11 @@ import { z } from "zod";
 import { useRegister, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AlertCircle } from "lucide-react";
 
 const registerSchema = z.object({
   email: z.string().email("Неверный формат email"),
@@ -35,14 +35,15 @@ export default function Register() {
   });
 
   const onSubmit = (data: RegisterForm) => {
+    form.clearErrors("root");
     registerMutation.mutate({ data }, {
       onSuccess: () => {
-        toast.success("Аккаунт создан!");
         queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
         setLocation("/");
       },
       onError: (err: any) => {
-        toast.error(err.message || "Ошибка регистрации");
+        const msg = err?.response?.data?.error || err?.message || "Ошибка регистрации";
+        form.setError("root", { message: msg });
       }
     });
   };
@@ -136,6 +137,13 @@ export default function Register() {
                 </FormItem>
               )}
             />
+
+            {form.formState.errors.root && (
+              <div className="flex items-start gap-2 p-3 border-2 border-destructive bg-destructive/10 text-destructive text-sm font-mono">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                {form.formState.errors.root.message}
+              </div>
+            )}
 
             <Button 
               type="submit" 

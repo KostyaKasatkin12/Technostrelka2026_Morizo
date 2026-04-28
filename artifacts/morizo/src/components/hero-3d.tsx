@@ -57,25 +57,25 @@ function CosmicLetterM() {
     group.current.position.y = Math.sin(t * 0.7) * 0.08;
     if (inner.current) {
       const mat = inner.current.material as THREE.MeshPhysicalMaterial;
-      mat.emissiveIntensity = 0.22 + (Math.sin(t * 1.2) + 1) * 0.18;
+      mat.emissiveIntensity = 0.45 + (Math.sin(t * 1.2) + 1) * 0.25;
     }
   });
 
   return (
     <group ref={group}>
-      {/* Main glossy dark body */}
+      {/* Main glossy body with neon glow */}
       <mesh ref={inner} geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#05060d"
-          emissive="#1a0f3d"
-          emissiveIntensity={0.28}
-          metalness={0.95}
-          roughness={0.15}
+          color="#0d0520"
+          emissive="#6d28d9"
+          emissiveIntensity={0.55}
+          metalness={0.92}
+          roughness={0.08}
           clearcoat={1}
-          clearcoatRoughness={0.12}
-          reflectivity={0.85}
+          clearcoatRoughness={0.08}
+          reflectivity={1}
         />
-        <Edges threshold={20} color="#7c3aed" />
+        <Edges threshold={20} color="#a78bfa" />
       </mesh>
 
       {/* Soft halo behind the letter */}
@@ -162,26 +162,29 @@ function CssHeroFallback() {
       })}
 
       {/* Neon M */}
-      <div className="absolute right-[6%] md:right-[12%] top-1/2 -translate-y-1/2 hidden sm:block">
+      <div className="absolute right-[4%] md:right-[10%] top-1/2 -translate-y-1/2 hidden sm:block">
         <motion.div
-          className="text-[280px] md:text-[420px] leading-none font-black tracking-tighter select-none"
+          className="text-[240px] md:text-[380px] leading-none font-black tracking-tighter select-none"
           style={{
-            color: "#0a0a14",
+            color: "transparent",
             textShadow:
-              "0 0 12px #7c3aed, 0 0 28px #7c3aed, 0 0 48px #22d3ee, 0 0 80px #c5ff2e",
+              "0 0 8px #7c3aed, 0 0 20px #7c3aed, 0 0 40px #22d3ee, 0 0 70px #c5ff2e, 0 0 120px #a78bfa",
             fontFamily: "ui-sans-serif, system-ui, sans-serif",
-            WebkitTextStroke: "2px rgba(167,139,250,0.7)",
+            WebkitTextStroke: "3px rgba(167,139,250,0.9)",
+            filter: "drop-shadow(0 0 40px rgba(124,58,237,0.6))",
           }}
           animate={{
             textShadow: [
-              "0 0 12px #7c3aed, 0 0 28px #7c3aed, 0 0 48px #22d3ee, 0 0 80px #c5ff2e",
-              "0 0 18px #c5ff2e, 0 0 36px #22d3ee, 0 0 60px #7c3aed, 0 0 90px #ff2bd6",
-              "0 0 12px #7c3aed, 0 0 28px #7c3aed, 0 0 48px #22d3ee, 0 0 80px #c5ff2e",
+              "0 0 8px #7c3aed, 0 0 20px #7c3aed, 0 0 40px #22d3ee, 0 0 70px #c5ff2e, 0 0 120px #a78bfa",
+              "0 0 12px #c5ff2e, 0 0 28px #22d3ee, 0 0 50px #7c3aed, 0 0 90px #ff2bd6, 0 0 140px #c5ff2e",
+              "0 0 8px #ff2bd6, 0 0 20px #a78bfa, 0 0 40px #22d3ee, 0 0 70px #7c3aed, 0 0 120px #ff2bd6",
+              "0 0 8px #7c3aed, 0 0 20px #7c3aed, 0 0 40px #22d3ee, 0 0 70px #c5ff2e, 0 0 120px #a78bfa",
             ],
-            rotateZ: [0, 1.5, -1.5, 0],
+            rotateZ: [0, 1, -1, 0.5, 0],
+            scale: [1, 1.02, 0.98, 1],
           }}
           transition={{
-            duration: 6,
+            duration: 8,
             repeat: Infinity,
             ease: "easeInOut",
           }}
@@ -218,13 +221,14 @@ export function Hero3D() {
           <color attach="background" args={["#040611"]} />
           <fog attach="fog" args={["#040611", 8, 20]} />
 
-          {/* Key rim lights — neon palette from the reference */}
-          <ambientLight intensity={0.18} />
-          <pointLight position={[-4, 1.5, 2]} color="#22d3ee" intensity={6} distance={14} />
-          <pointLight position={[4, -1.5, 2]} color="#c5ff2e" intensity={5} distance={14} />
-          <pointLight position={[0, 3, -2]} color="#a78bfa" intensity={5} distance={12} />
-          <pointLight position={[0, -3, 3]} color="#ff2bd6" intensity={3} distance={12} />
-          <directionalLight position={[2, 4, 3]} intensity={0.4} color="#9ca3ff" />
+          {/* Key rim lights — neon palette */}
+          <ambientLight intensity={0.25} />
+          <pointLight position={[-4, 1.5, 2]} color="#22d3ee" intensity={10} distance={16} />
+          <pointLight position={[4, -1.5, 2]} color="#c5ff2e" intensity={9} distance={16} />
+          <pointLight position={[0, 3, -2]} color="#a78bfa" intensity={9} distance={14} />
+          <pointLight position={[0, -3, 3]} color="#ff2bd6" intensity={6} distance={14} />
+          <pointLight position={[2, 0, 4]} color="#ffffff" intensity={4} distance={10} />
+          <directionalLight position={[2, 4, 3]} intensity={0.6} color="#a78bfa" />
 
           <Suspense fallback={null}>
             <Stars

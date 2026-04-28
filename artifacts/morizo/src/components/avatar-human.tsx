@@ -271,9 +271,9 @@ export function AvatarHuman({
         <Canvas
           camera={{ position: [0, 0.6, 3.4], fov: 38 }}
           dpr={[1, 1.6]}
+          gl={{ alpha: true }}
           shadows
         >
-          <color attach="background" args={["#00000000"]} />
           <ambientLight intensity={0.6} />
           <directionalLight
             position={[3, 5, 4]}

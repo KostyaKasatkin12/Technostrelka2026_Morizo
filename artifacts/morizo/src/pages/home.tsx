@@ -70,8 +70,43 @@ export default function Home() {
         <Suspense fallback={null}>
           <Hero3D />
         </Suspense>
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-background/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-background/20 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent pointer-events-none" />
+
+        {/* Always-visible neon M watermark on the right */}
+        <motion.div
+          className="absolute right-[3%] md:right-[8%] top-1/2 -translate-y-1/2 hidden lg:block select-none pointer-events-none z-[1]"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
+        >
+          <motion.span
+            className="text-[280px] xl:text-[360px] leading-none font-black tracking-tighter"
+            style={{
+              color: "transparent",
+              WebkitTextStroke: "2px rgba(167,139,250,0.5)",
+              filter: "drop-shadow(0 0 30px rgba(124,58,237,0.5)) drop-shadow(0 0 60px rgba(34,211,238,0.3))",
+              fontFamily: "ui-sans-serif, system-ui, sans-serif",
+            }}
+            animate={{
+              filter: [
+                "drop-shadow(0 0 30px rgba(124,58,237,0.5)) drop-shadow(0 0 60px rgba(34,211,238,0.3))",
+                "drop-shadow(0 0 40px rgba(197,255,46,0.5)) drop-shadow(0 0 80px rgba(124,58,237,0.4))",
+                "drop-shadow(0 0 35px rgba(255,43,214,0.5)) drop-shadow(0 0 70px rgba(34,211,238,0.4))",
+                "drop-shadow(0 0 30px rgba(124,58,237,0.5)) drop-shadow(0 0 60px rgba(34,211,238,0.3))",
+              ],
+              WebkitTextStroke: [
+                "2px rgba(167,139,250,0.5)",
+                "2px rgba(197,255,46,0.6)",
+                "2px rgba(255,43,214,0.5)",
+                "2px rgba(167,139,250,0.5)",
+              ] as any,
+            }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          >
+            M
+          </motion.span>
+        </motion.div>
 
         <div className="container relative z-10 px-4 py-16 md:py-24 max-w-screen-xl mx-auto">
           <motion.div
