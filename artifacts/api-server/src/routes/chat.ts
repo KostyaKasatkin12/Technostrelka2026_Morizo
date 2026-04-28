@@ -580,12 +580,12 @@ router.post(
       );
 
     const channelRow = await db
-      .select({ name: chatChannelsTable.name })
+      .select({ title: chatChannelsTable.title })
       .from(chatChannelsTable)
       .where(eq(chatChannelsTable.id, id))
       .limit(1);
 
-    const channelName = channelRow[0]?.name ?? "чат";
+    const channelName = channelRow[0]?.title ?? "чат";
     const senderNick = author?.nickname ?? "Кто-то";
     const preview = text.length > 60 ? text.slice(0, 57) + "…" : text || "📎 вложение";
 

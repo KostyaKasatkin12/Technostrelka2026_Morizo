@@ -4,7 +4,6 @@ import {
   db,
   questsTable,
   usersTable,
-  moderationActionsTable,
   playSessionsTable,
   teamsTable,
 } from "@workspace/db";
@@ -58,11 +57,6 @@ router.post("/moderation/quests/:id/approve", async (req, res): Promise<void> =>
     })
     .where(eq(questsTable.id, existing.id))
     .returning();
-  await db.insert(moderationActionsTable).values({
-    questId: existing.id,
-    moderatorId: req.user!.id,
-    action: "approve",
-  });
   res.json(updated);
 });
 
@@ -91,12 +85,6 @@ router.post("/moderation/quests/:id/reject", async (req, res): Promise<void> => 
     .set({ status: "rejected", rejectionReason: body.data.reason })
     .where(eq(questsTable.id, existing.id))
     .returning();
-  await db.insert(moderationActionsTable).values({
-    questId: existing.id,
-    moderatorId: req.user!.id,
-    action: "reject",
-    reason: body.data.reason,
-  });
   res.json(updated);
 });
 

@@ -71,7 +71,7 @@ router.post(
 );
 
 router.get("/uploads/files/:name", (req: Request, res: Response): void => {
-  const name = req.params.name;
+  const name = String(req.params.name);
   if (!/^[\w.-]+$/.test(name)) {
     res.status(400).end();
     return;

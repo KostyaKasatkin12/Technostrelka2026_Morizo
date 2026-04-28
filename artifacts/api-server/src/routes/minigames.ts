@@ -9,7 +9,7 @@ const VALID_GAMES = ["city_quiz", "urban_scout"];
 const MAX_DAILY_POINTS = 500;
 
 router.post("/api/minigames/:gameId/scores", requireAuth, async (req, res): Promise<void> => {
-  const gameId = req.params.gameId;
+  const gameId = String(req.params.gameId);
   if (!VALID_GAMES.includes(gameId)) {
     res.status(400).json({ error: "Неизвестная игра" });
     return;
@@ -44,7 +44,7 @@ router.post("/api/minigames/:gameId/scores", requireAuth, async (req, res): Prom
 });
 
 router.get("/api/minigames/:gameId/leaderboard", async (req, res): Promise<void> => {
-  const gameId = req.params.gameId;
+  const gameId = String(req.params.gameId);
   if (!VALID_GAMES.includes(gameId)) {
     res.status(400).json({ error: "Неизвестная игра" });
     return;

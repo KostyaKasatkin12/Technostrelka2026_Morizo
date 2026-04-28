@@ -6,7 +6,7 @@ import {
   questsTable,
   playSessionsTable,
 } from "@workspace/db";
-import { SetRoleBody } from "@workspace/api-zod";
+import { AdminSetRoleBody as SetRoleBody } from "@workspace/api-zod";
 import { userDto } from "../lib/quest-formatters.ts";
 
 const router: IRouter = Router();

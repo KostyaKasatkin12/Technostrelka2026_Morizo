@@ -119,8 +119,7 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const { questId, mode, teamId } = parsed.data;
-  const travelMode = (parsed.data as any).travelMode as string | undefined;
+  const { questId, mode, teamId, travelMode } = parsed.data;
 
   const [quest] = await db
     .select()
@@ -246,7 +245,7 @@ router.post("/sessions/start", async (req, res): Promise<void> => {
     return;
   }
 
-  const validTravelMode = TRAVEL_MULTIPLIERS[travelMode] !== undefined
+  const validTravelMode = travelMode && TRAVEL_MULTIPLIERS[travelMode] !== undefined
     ? travelMode
     : "foot";
 
@@ -559,7 +558,7 @@ router.post("/sessions/lobby", async (req, res): Promise<void> => {
     res.status(400).json({ error: "validation", message: "Время старта от 1 минуты до 24 часов" });
     return;
   }
-  const validTravelMode = TRAVEL_MULTIPLIERS[travelMode] !== undefined
+  const validTravelMode = travelMode && TRAVEL_MULTIPLIERS[travelMode] !== undefined
     ? travelMode
     : "foot";
 
@@ -722,6 +721,23 @@ router.post("/sessions/lobby/:code/join", async (req, res): Promise<void> => {
     res.status(403).json({ error: "not_in_team", message: "Вы не в этой команде" });
     return;
   }
+
+  const [alreadyCompleted] = await db
+    .select({ id: playSessionsTable.id })
+    .from(playSessionsTable)
+    .where(
+      and(
+        eq(playSessionsTable.questId, anchor.questId),
+        eq(playSessionsTable.userId, req.user.id),
+        eq(playSessionsTable.status, "completed"),
+      ),
+    )
+    .limit(1);
+  if (alreadyCompleted) {
+    res.status(409).json({ error: "already_completed", message: "Вы уже прошли этот квест" });
+    return;
+  }
+
   const [existing] = await db
     .select()
     .from(playSessionsTable)
