@@ -14,7 +14,13 @@ const NAV = [
  * Mobile-only bottom navigation bar (always visible on small screens).
  * Sticks to bottom, respects safe-area, never overlays on md+.
  */
-export function BottomNav({ authed }: { authed: boolean }) {
+export function BottomNav({
+  authed,
+  unreadChat = 0,
+}: {
+  authed: boolean;
+  unreadChat?: number;
+}) {
   const [location] = useLocation();
   if (!authed) return null;
 
@@ -29,6 +35,8 @@ export function BottomNav({ authed }: { authed: boolean }) {
           const active =
             location === item.href ||
             (item.href !== "/" && location.startsWith(item.href));
+          const isChat = item.href === "/chat";
+          const showBadge = isChat && unreadChat > 0;
           return (
             <li key={item.href}>
               <Link
@@ -37,7 +45,12 @@ export function BottomNav({ authed }: { authed: boolean }) {
                   active ? "text-primary" : "text-foreground/60 active:text-foreground"
                 }`}
               >
-                <item.icon className="h-5 w-5" />
+                <span className="relative">
+                  <item.icon className="h-5 w-5" />
+                  {showBadge && (
+                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-destructive border-2 border-background" />
+                  )}
+                </span>
                 <span className="text-[10px] font-mono font-bold uppercase">
                   {item.label}
                 </span>

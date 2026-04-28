@@ -33,6 +33,7 @@ import {
 import { AnimatedBackground } from "@/components/animated-bg";
 import { SplashScreen } from "@/components/loading-screen";
 import { BottomNav } from "@/components/bottom-nav";
+import { useUnreadChat } from "@/hooks/use-unread-chat";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { data: me } = useGetMe();
@@ -40,6 +41,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [location, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const unreadChat = useUnreadChat(me?.user?.id ?? null);
+  const chatUnread = location.startsWith("/chat") ? 0 : unreadChat;
 
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -84,6 +87,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               const isActive =
                 location === item.href ||
                 (item.href !== "/" && location.startsWith(item.href));
+              const isChat = item.href === "/chat";
               return (
                 <Link
                   key={item.href}
@@ -95,6 +99,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   }`}
                 >
                   {item.label}
+                  {isChat && chatUnread > 0 && (
+                    <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-destructive" />
+                  )}
                   {isActive && (
                     <motion.span
                       layoutId="nav-underline"
@@ -238,17 +245,25 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               className="md:hidden border-b-2 border-border bg-background overflow-hidden"
             >
               <div className="p-4 flex flex-col gap-2">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex items-center gap-3 text-lg font-bold uppercase py-2"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <item.icon className="h-5 w-5 text-primary" />
-                    {item.label}
-                  </Link>
-                ))}
+                {navItems.map((item) => {
+                  const isChat = item.href === "/chat";
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="flex items-center gap-3 text-lg font-bold uppercase py-2"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span className="relative">
+                        <item.icon className="h-5 w-5 text-primary" />
+                        {isChat && chatUnread > 0 && (
+                          <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-destructive" />
+                        )}
+                      </span>
+                      {item.label}
+                    </Link>
+                  );
+                })}
                 <div className="h-px w-full bg-border my-2" />
                 {me?.user ? (
                   <>
@@ -347,7 +362,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      <BottomNav authed={!!me?.user} />
+      <BottomNav authed={!!me?.user} unreadChat={chatUnread} />
     </div>
   );
 }
