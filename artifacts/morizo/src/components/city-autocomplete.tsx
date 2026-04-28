@@ -61,11 +61,12 @@ export function CityAutocomplete({
       .then((items: Array<{ displayName: string; value: string }>) => {
         setSuggestions(items ?? []);
         setOpen(true);
+        setLoading(false);
       })
       .catch(() => {
         setSuggestions([]);
-      })
-      .finally(() => setLoading(false));
+        setLoading(false);
+      });
   }
 
   function handleChange(v: string) {

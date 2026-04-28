@@ -728,9 +728,12 @@ function CheckpointPicker({
       .then((items: AddressSuggestion[]) => {
         setSuggestions(items ?? []);
         setSuggestOpen((items ?? []).length > 0);
+        setLoadingSuggest(false);
       })
-      .catch(() => setSuggestions([]))
-      .finally(() => setLoadingSuggest(false));
+      .catch(() => {
+        setSuggestions([]);
+        setLoadingSuggest(false);
+      });
   }
 
   function handleAddressChange(v: string) {
