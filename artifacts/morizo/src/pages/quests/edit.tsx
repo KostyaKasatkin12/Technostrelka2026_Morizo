@@ -78,6 +78,35 @@ export default function QuestEdit() {
     }
   }, [data, meta]);
 
+  const uploadCover = useCallback(
+    async (file: File) => {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Файл слишком большой (максимум 5 МБ)");
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      setCoverUploading(true);
+      try {
+        const res = await fetch("/api/uploads/image", {
+          method: "POST",
+          credentials: "include",
+          body: fd,
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.message ?? "Не удалось загрузить");
+        setMeta((prev) => prev ? { ...prev, coverUrl: json.url } : prev);
+        toast.success("Обложка загружена");
+      } catch (err: unknown) {
+        toast.error(err instanceof Error ? err.message : "Ошибка загрузки");
+      } finally {
+        setCoverUploading(false);
+        if (coverFileRef.current) coverFileRef.current.value = "";
+      }
+    },
+    [],
+  );
+
   if (isLoading || !data || !meta) {
     return (
       <div className="container max-w-4xl mx-auto py-12 px-4 flex items-center justify-center">
@@ -134,35 +163,6 @@ export default function QuestEdit() {
       },
     );
   };
-
-  const uploadCover = useCallback(
-    async (file: File) => {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Файл слишком большой (максимум 5 МБ)");
-        return;
-      }
-      const fd = new FormData();
-      fd.append("file", file);
-      setCoverUploading(true);
-      try {
-        const res = await fetch("/api/uploads/image", {
-          method: "POST",
-          credentials: "include",
-          body: fd,
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json?.message ?? "Не удалось загрузить");
-        setMeta((prev) => prev ? { ...prev, coverUrl: json.url } : prev);
-        toast.success("Обложка загружена");
-      } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : "Ошибка загрузки");
-      } finally {
-        setCoverUploading(false);
-        if (coverFileRef.current) coverFileRef.current.value = "";
-      }
-    },
-    [],
-  );
 
   const routePoints = checkpoints.map((c, i) => ({
     lat: c.lat,
