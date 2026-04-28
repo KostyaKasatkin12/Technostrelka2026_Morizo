@@ -25,7 +25,7 @@ type Standing = {
   avatar: string | null;
   score: number;
   currentIndex: number;
-  status: "in_progress" | "completed" | "abandoned";
+  status: "started" | "in_progress" | "completed" | "abandoned";
   finishedAt: string | null;
   isLeader: boolean;
 };
@@ -254,7 +254,7 @@ export default function LobbyPage() {
           >
             <Play className="h-7 w-7 text-primary mx-auto mb-2" />
             <div className="text-xl font-black uppercase">Старт!</div>
-            {mySession && mySession.status === "in_progress" && (
+            {mySession && (mySession.status === "started" || mySession.status === "in_progress") && (
               <Button
                 size="lg"
                 className="rounded-none font-black uppercase mt-3 h-12 px-6"
