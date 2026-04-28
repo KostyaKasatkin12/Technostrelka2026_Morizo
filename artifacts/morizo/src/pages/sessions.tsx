@@ -5,8 +5,8 @@ import {
   getListMySessionsQueryKey,
   type ListMySessionsQueryResult,
 } from "@workspace/api-client-react";
-import { Link, useLocation } from "wouter";
-import { useEffect, useState } from "react";
+import { Link, useLocation, useSearch } from "wouter";
+import { useEffect, useState, useCallback } from "react";
 import {
   Play,
   MapPin,
@@ -27,6 +27,15 @@ const STATUS_LABELS: Record<string, string> = {
   completed: "Завершён",
   abandoned: "Брошен",
 };
+
+const FILTER_TABS = [
+  { value: "all", label: "Все" },
+  { value: "in_progress", label: "В процессе" },
+  { value: "completed", label: "Завершены" },
+  { value: "abandoned", label: "Брошены" },
+] as const;
+
+type FilterValue = (typeof FILTER_TABS)[number]["value"];
 
 const TRAVEL_MODE_LABELS: Record<string, string> = {
   foot: "Пешком",
@@ -49,7 +58,8 @@ function formatDuration(startedAt: string, finishedAt: string): string {
 }
 
 export default function Sessions() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+  const search = useSearch();
   const { data: me, isLoading: meLoading } = useGetMe();
   const queryKey = getListMySessionsQueryKey();
   const { data, isLoading } = useListMySessions({
@@ -59,6 +69,26 @@ export default function Sessions() {
   const { mutate: deleteSession } = useDeleteSession();
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
+
+  const params = new URLSearchParams(search);
+  const rawStatus = params.get("status") ?? "all";
+  const activeFilter: FilterValue = (
+    FILTER_TABS.some((t) => t.value === rawStatus) ? rawStatus : "all"
+  ) as FilterValue;
+
+  const setFilter = useCallback(
+    (value: FilterValue) => {
+      const next = new URLSearchParams(search);
+      if (value === "all") {
+        next.delete("status");
+      } else {
+        next.set("status", value);
+      }
+      const qs = next.toString();
+      setLocation(location + (qs ? `?${qs}` : ""), { replace: true });
+    },
+    [search, location, setLocation],
+  );
 
   function formatElapsed(secs: number): string {
     const m = Math.floor(secs / 60);
@@ -92,6 +122,11 @@ export default function Sessions() {
     );
   }
 
+  const filteredData =
+    !data || activeFilter === "all"
+      ? data
+      : data.filter((s) => s.status === activeFilter);
+
   if (isLoading || !data) {
     return (
       <div className="container max-w-screen-xl mx-auto py-8 px-4">
@@ -105,6 +140,27 @@ export default function Sessions() {
     <div className="container max-w-screen-xl mx-auto py-8 px-4">
       <h1 className="text-4xl font-black uppercase mb-6">Мои прохождения</h1>
 
+      <div className="flex flex-wrap gap-1 mb-6" role="tablist" aria-label="Фильтр по статусу">
+        {FILTER_TABS.map((tab) => {
+          const isActive = tab.value === activeFilter;
+          return (
+            <button
+              key={tab.value}
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setFilter(tab.value)}
+              className={`px-4 py-1.5 text-xs font-bold uppercase border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                isActive
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       {data.length === 0 ? (
         <Reveal>
           <div className="border-2 border-dashed border-border p-12 text-center">
@@ -116,9 +172,17 @@ export default function Sessions() {
             </Link>
           </div>
         </Reveal>
+      ) : filteredData!.length === 0 ? (
+        <Reveal>
+          <div className="border-2 border-dashed border-border p-12 text-center">
+            <p className="text-muted-foreground">
+              Нет прохождений с таким статусом.
+            </p>
+          </div>
+        </Reveal>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.map((s, i) => (
+          {filteredData!.map((s, i) => (
             <Reveal key={s.id} delay={i * 0.06}>
             <div
               className="border-2 border-border bg-card p-4 flex flex-col gap-3"
