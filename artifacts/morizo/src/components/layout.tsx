@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Gamepad2,
   Rss,
+  Search,
 } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -59,6 +60,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/games", label: "Игры", icon: Gamepad2 },
     { href: "/chat", label: "Чат", icon: MessageSquare },
     { href: "/feed", label: "Лента", icon: Rss },
+    { href: "/search", label: "Поиск", icon: Search },
     { href: "/leaderboard", label: "Рейтинг", icon: Trophy },
     { href: "/achievements", label: "Ачивки", icon: Sparkles },
   ];

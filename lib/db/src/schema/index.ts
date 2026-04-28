@@ -78,6 +78,7 @@ export const usersTable = pgTable(
   },
   (t) => ({
     emailIdx: uniqueIndex("users_email_idx").on(t.email),
+    nicknameIdx: uniqueIndex("users_nickname_idx").on(t.nickname),
     googleIdx: index("users_google_idx").on(t.googleId),
   }),
 );

@@ -48,6 +48,16 @@ router.post("/auth/register", async (req, res): Promise<void> => {
     return;
   }
 
+  const existingNick = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.nickname, nickname))
+    .limit(1);
+  if (existingNick.length > 0) {
+    res.status(409).json({ error: "Этот ник уже занят. Выберите другой" });
+    return;
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
   const [user] = await db
     .insert(usersTable)

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, sql, desc, and, gte, count } from "drizzle-orm";
+import { eq, sql, desc, and, gte, count, ilike } from "drizzle-orm";
 import {
   db,
   usersTable,
@@ -176,6 +176,28 @@ router.get("/profile/:userId", async (req, res): Promise<void> => {
     questsCreated: Number(questCountRow[0]?.n ?? 0),
     rank: Number(rankRow[0]?.n ?? 0) + 1,
   });
+});
+
+router.get("/users/search", async (req, res): Promise<void> => {
+  const q = ((req.query.q as string) ?? "").trim();
+  if (q.length < 2) { res.json([]); return; }
+
+  const users = await db
+    .select({
+      id: usersTable.id,
+      nickname: usersTable.nickname,
+      points: usersTable.points,
+      avatarSlots: usersTable.avatarSlots,
+      activeAvatarSlot: usersTable.activeAvatarSlot,
+      city: usersTable.city,
+      bio: usersTable.bio,
+    })
+    .from(usersTable)
+    .where(ilike(usersTable.nickname, `%${q}%`))
+    .orderBy(usersTable.points)
+    .limit(20);
+
+  res.json(users);
 });
 
 export default router;

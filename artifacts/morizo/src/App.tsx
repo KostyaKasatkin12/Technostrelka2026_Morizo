@@ -34,6 +34,7 @@ import ChatPage from "@/pages/chat";
 import GamesPage from "@/pages/games/index";
 import CityQuiz from "@/pages/games/quiz";
 import FeedPage from "@/pages/wall/feed";
+import UserSearchPage from "@/pages/users/search";
 
 function describeError(err: unknown): string {
   if (!err) return "Неизвестная ошибка";
@@ -166,6 +167,7 @@ function Router() {
         <Route path="/games" component={GamesPage} />
         <Route path="/games/city-quiz" component={CityQuiz} />
         <Route path="/feed" component={FeedPage} />
+        <Route path="/search" component={UserSearchPage} />
         <Route path="/401" component={Unauthorized} />
         <Route path="/403" component={Forbidden} />
         <Route component={NotFound} />

@@ -223,10 +223,12 @@ export function ProfileWall({ userId, currentUserId, isModerator }: { userId: nu
         setText("");
         setImageUrl(null);
       } else {
-        const d = await res.json();
-        toast.error(d?.error ?? "Не удалось опубликовать");
+        const d = await res.json().catch(() => ({}));
+        toast.error((d as any)?.error ?? "Не удалось опубликовать");
       }
-    } catch {}
+    } catch {
+      toast.error("Ошибка сети. Попробуйте ещё раз");
+    }
     setPosting(false);
   };
 
