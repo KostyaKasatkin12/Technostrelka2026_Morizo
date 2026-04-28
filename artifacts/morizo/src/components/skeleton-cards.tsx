@@ -80,6 +80,98 @@ export function AchievementsSkeleton({ count = 6 }: { count?: number }) {
   );
 }
 
+export function SessionCardSkeleton() {
+  return (
+    <div className="border-2 border-border bg-card p-4 flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 flex flex-col gap-2">
+          <ShimmerBlock className="h-5 w-3/4" />
+          <ShimmerBlock className="h-3 w-1/3" />
+        </div>
+        <ShimmerBlock className="h-6 w-20 shrink-0" />
+      </div>
+      <div className="flex items-center gap-4">
+        <ShimmerBlock className="h-4 w-20" />
+        <ShimmerBlock className="h-4 w-16" />
+        <ShimmerBlock className="h-4 w-24" />
+      </div>
+      <ShimmerBlock className="h-10 w-full" />
+    </div>
+  );
+}
+
+export function SessionsHistorySkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {Array.from({ length: count }).map((_, i) => (
+        <SessionCardSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
+
+export function TeamCardSkeleton() {
+  return (
+    <div className="border-2 border-border bg-card p-4">
+      <div className="flex items-center justify-between mb-3">
+        <ShimmerBlock className="h-5 w-1/2" />
+        <ShimmerBlock className="h-5 w-16" />
+      </div>
+      <div className="flex items-center justify-between">
+        <ShimmerBlock className="h-3 w-16" />
+        <ShimmerBlock className="h-3 w-20" />
+      </div>
+    </div>
+  );
+}
+
+export function TeamsSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <TeamCardSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
+
+export function ShopItemSkeleton() {
+  return (
+    <div className="border-2 border-border bg-card p-4 flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <ShimmerBlock className="h-12 w-12 shrink-0" />
+        <div className="flex-1 flex flex-col gap-2">
+          <ShimmerBlock className="h-4 w-1/2" />
+          <ShimmerBlock className="h-3 w-3/4" />
+        </div>
+      </div>
+      <div className="flex items-center justify-between mt-auto">
+        <ShimmerBlock className="h-4 w-12" />
+        <ShimmerBlock className="h-8 w-20" />
+      </div>
+    </div>
+  );
+}
+
+export function ShopSkeleton() {
+  return (
+    <div className="container max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <div className="flex items-end justify-between gap-3">
+        <ShimmerBlock className="h-10 w-56" />
+        <ShimmerBlock className="h-12 w-32" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6">
+        <ShimmerBlock className="h-72" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <ShopItemSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ProfileSkeleton() {
   return (
     <div className="container max-w-5xl mx-auto py-8 px-4">

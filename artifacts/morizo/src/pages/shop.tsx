@@ -3,7 +3,8 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Coins, Check, Lock, Loader2, Shirt } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Reveal } from "@/components/reveal";
+import { ShopSkeleton } from "@/components/skeleton-cards";
 import {
   Tabs,
   TabsContent,
@@ -105,15 +106,7 @@ export default function Shop() {
   }
 
   if (!data) {
-    return (
-      <div className="container max-w-5xl mx-auto py-8 px-4 space-y-4">
-        <Skeleton className="h-12 w-64" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Skeleton className="h-72" />
-          <Skeleton className="h-72 col-span-2" />
-        </div>
-      </div>
-    );
+    return <ShopSkeleton />;
   }
 
   const itemsBySlot = (slot: string) =>
@@ -174,14 +167,12 @@ export default function Shop() {
           {SLOTS.map((s) => (
             <TabsContent key={s.id} value={s.id} className="mt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {itemsBySlot(s.id).map((item) => {
+                {itemsBySlot(s.id).map((item, idx) => {
                   const owned = data.purchased.includes(item.id) || item.price === 0;
                   const equipped = data.equipped[s.id] === item.id;
                   return (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
+                    <Reveal key={item.id} delay={idx * 0.07}>
+                    <div
                       className={`border-2 ${
                         equipped ? "border-primary" : "border-border"
                       } bg-card p-4 flex flex-col gap-3 hover-lift`}
@@ -254,7 +245,8 @@ export default function Shop() {
                           </Button>
                         )}
                       </div>
-                    </motion.div>
+                    </div>
+                    </Reveal>
                   );
                 })}
               </div>

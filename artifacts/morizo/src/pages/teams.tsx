@@ -13,8 +13,10 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Users, Plus, KeyRound } from "lucide-react";
+import { Users, Plus, KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { Reveal } from "@/components/reveal";
+import { TeamsSkeleton } from "@/components/skeleton-cards";
 
 export default function Teams() {
   const [, setLocation] = useLocation();
@@ -34,8 +36,10 @@ export default function Teams() {
 
   if (isLoading || !allTeams) {
     return (
-      <div className="container max-w-screen-xl mx-auto py-12 px-4 flex justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="container max-w-screen-xl mx-auto py-8 px-4">
+        <div className="h-10 w-40 shimmer rounded-none mb-2" />
+        <div className="h-4 w-64 shimmer rounded-none mb-10" />
+        <TeamsSkeleton count={6} />
       </div>
     );
   }
@@ -141,8 +145,10 @@ export default function Teams() {
         <section className="mb-10">
           <h2 className="text-2xl font-black uppercase mb-4">Мои команды</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {(myTeams ?? []).map((t: any) => (
-              <TeamCard key={t.id} team={t} mine />
+            {(myTeams ?? []).map((t: any, i: number) => (
+              <Reveal key={t.id} delay={i * 0.06}>
+                <TeamCard team={t} mine />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -151,8 +157,10 @@ export default function Teams() {
       <section>
         <h2 className="text-2xl font-black uppercase mb-4">Все команды</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {allTeams.map((t: any) => (
-            <TeamCard key={t.id} team={t} mine={myTeamIds.has(t.id)} />
+          {allTeams.map((t: any, i: number) => (
+            <Reveal key={t.id} delay={i * 0.05}>
+              <TeamCard team={t} mine={myTeamIds.has(t.id)} />
+            </Reveal>
           ))}
         </div>
       </section>

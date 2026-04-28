@@ -8,7 +8,6 @@ import {
 import { Link, useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import {
-  Loader2,
   Play,
   MapPin,
   Trophy,
@@ -18,6 +17,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
+import { Reveal } from "@/components/reveal";
+import { SessionsHistorySkeleton } from "@/components/skeleton-cards";
 
 const STATUS_LABELS: Record<string, string> = {
   in_progress: "В процессе",
@@ -84,8 +85,9 @@ export default function Sessions() {
 
   if (isLoading || !data) {
     return (
-      <div className="container max-w-screen-xl mx-auto py-12 px-4 flex justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="container max-w-screen-xl mx-auto py-8 px-4">
+        <div className="h-10 w-56 shimmer rounded-none mb-6" />
+        <SessionsHistorySkeleton count={4} />
       </div>
     );
   }
@@ -95,19 +97,21 @@ export default function Sessions() {
       <h1 className="text-4xl font-black uppercase mb-6">Мои прохождения</h1>
 
       {data.length === 0 ? (
-        <div className="border-2 border-dashed border-border p-12 text-center">
-          <p className="text-muted-foreground mb-4">
-            Ты ещё не начинал ни одного квеста.
-          </p>
-          <Link href="/quests">
-            <Button className="rounded-none">К каталогу</Button>
-          </Link>
-        </div>
+        <Reveal>
+          <div className="border-2 border-dashed border-border p-12 text-center">
+            <p className="text-muted-foreground mb-4">
+              Ты ещё не начинал ни одного квеста.
+            </p>
+            <Link href="/quests">
+              <Button className="rounded-none">К каталогу</Button>
+            </Link>
+          </div>
+        </Reveal>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.map((s) => (
+          {data.map((s, i) => (
+            <Reveal key={s.id} delay={i * 0.06}>
             <div
-              key={s.id}
               className="border-2 border-border bg-card p-4 flex flex-col gap-3"
             >
               <div className="flex items-start justify-between gap-3">
@@ -199,6 +203,7 @@ export default function Sessions() {
                 </Link>
               )}
             </div>
+            </Reveal>
           ))}
         </div>
       )}
