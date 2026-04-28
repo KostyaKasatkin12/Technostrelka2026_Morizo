@@ -277,7 +277,7 @@ export default function QuestEdit() {
                 ) : (
                   <Upload className="h-4 w-4 mr-2" />
                 )}
-                {coverUploading ? "Загрузка…" : "Загрузить с компьютера"}
+                {coverUploading ? "Загрузка…" : "Загрузить обложку с компьютера"}
               </Button>
             </div>
           </div>
